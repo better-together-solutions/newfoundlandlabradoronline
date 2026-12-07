@@ -47,7 +47,7 @@ gem 'rails', '~> 8.1.0'
 gem 'redis', '~> 6.1'
 
 # Sidekiq for background processing
-gem 'sidekiq', '~> 8.1.7'
+gem 'sidekiq', '~> 8.1.8'
 
 gem 'connection_pool', '~> 3.0.2'
 
