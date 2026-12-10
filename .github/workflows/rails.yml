@@ -86,11 +86,11 @@ jobs:
         ports:
           - "5432:5432"
         env:
-          POSTGRES_DB: rails_test
+          POSTGRES_DB: newfoundland_labrador_online_test
           POSTGRES_USER: rails
           POSTGRES_PASSWORD: password
         options: >-
-          --health-cmd "pg_isready -U rails -d rails_test"
+          --health-cmd "pg_isready -U rails -d newfoundland_labrador_online_test"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
