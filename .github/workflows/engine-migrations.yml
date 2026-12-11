@@ -47,15 +47,17 @@ jobs:
       DATABASE_URL: "postgis://rails:password@localhost:5432/engine_migrations"
       REDIS_URL: "redis://localhost:6379"
       HAS_PUSH_TOKEN: ${{ secrets.BTS_ROBOT_PUSH_TOKEN != '' }}
+    outputs:
+      handoff: ${{ steps.push.outcome == 'success' }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.head_ref || github.ref }}
-          token: ${{ secrets.BTS_ROBOT_PUSH_TOKEN || github.token }}
+          persist-credentials: false
 
       - name: Install Ruby & gems
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           bundler-cache: true
 
@@ -70,44 +72,72 @@ jobs:
         if: steps.install.outputs.status != '0' && steps.install.outputs.status != '10'
         run: exit 1
 
-      - name: Commit migrations and schema to the Dependabot branch
+      - name: Collect migrations and schema
         id: push
         if: >-
           steps.install.outputs.status == '10'
           && github.actor == 'dependabot[bot]'
           && github.event.pull_request.head.repo.full_name == github.repository
           && env.HAS_PUSH_TOKEN == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.BTS_ROBOT_PUSH_TOKEN }}
-          BRANCH: ${{ github.head_ref }}
-        # createCommitOnBranch makes GitHub sign the commit, so it shows as Verified;
-        # a `git commit` from the runner would be unsigned.
         run: |
-          set -euo pipefail
-          files="$(mktemp)"
-          echo '[]' > "$files"
-          while IFS= read -r f; do
-            jq -c --arg p "$f" --rawfile c <(base64 -w0 "$f") '. + [{path: $p, contents: $c}]' "$files" > "$files.new"
-            mv "$files.new" "$files"
-          done < <(git ls-files --modified --others --exclude-standard -- db/)
-
-          jq -n --slurpfile additions "$files" \
-            --arg repo "$GITHUB_REPOSITORY" --arg branch "$BRANCH" --arg oid "$(git rev-parse HEAD)" \
-            '{query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { url } } }",
-              variables: {input: {
-                branch: {repositoryNameWithOwner: $repo, branchName: $branch},
-                expectedHeadOid: $oid,
-                message: {headline: "chore(db): install engine migrations and refresh schema"},
-                fileChanges: {additions: $additions[0]}}}}' \
-            | gh api graphql --input - --jq '.data.createCommitOnBranch.commit.url'
-
+          out="$RUNNER_TEMP/autofix"; mkdir -p "$out"
+          git ls-files --deleted -- db > "$out/deleted"
+          { git diff --name-only --diff-filter=d -- db; git ls-files --others --exclude-standard -- db; } \
+            | tar -czf "$out/files.tgz" -T -
+      - name: Hand the files to the commit job
+        if: steps.push.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: engine-migrations
+          path: ${{ runner.temp }}/autofix
       - name: Report result
         if: steps.install.outputs.status == '10'
         run: |
           git status --short -- db/
           if [ "${{ steps.push.outcome }}" = "success" ]; then
-            echo "Pushed the installed migrations; CI reruns on the new commit."
+            echo "Handed the migrations to the commit job; CI reruns on its commit."
             exit 1
           fi
           echo "::error::Engine migrations are missing from db/. Run bin/install-engine-migrations (via bin/dc-run) and commit db/."
           exit 1
+
+  # Holds the write token, so it runs no gem code: it only commits the files handed to it.
+  engine-migrations-commit:
+    needs: engine-migrations
+    if: always() && needs.engine-migrations.outputs.handoff == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Download the changed files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: engine-migrations
+          path: ${{ runner.temp }}/autofix
+      # From the event, not the artifact: the job that ran gem code does not choose it.
+      # If the branch has moved on, the commit is skipped and the newer run handles it.
+      - name: Checkout the commit that triggered this run
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Commit the files (GitHub-signed)
+        env:
+          GH_TOKEN: ${{ secrets.BTS_ROBOT_PUSH_TOKEN }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          in="$RUNNER_TEMP/autofix"; tree="$RUNNER_TEMP/tree"; mkdir -p "$tree"
+          allowed='^db/(migrate/[A-Za-z0-9_.]+\.rb|schema\.rb|structure\.sql)$'
+          tar -tzf "$in/files.tgz" > "$in/list"
+          if grep -Evq "$allowed" "$in/list" || grep -Fq '..' "$in/list" \
+             || { [ -s "$in/deleted" ] && grep -Evq "$allowed" "$in/deleted"; }; then
+            echo "::error::Unexpected path in the files to commit"; exit 1
+          fi
+          tar -xzf "$in/files.tgz" -C "$tree"
+          if [ -n "$(find "$tree" ! -type f ! -type d)" ]; then
+            echo "::error::Only regular files can be committed"; exit 1
+          fi
+          cp -R "$tree/." .
+          while IFS= read -r f; do rm -f -- "$f"; done < "$in/deleted"
+          bin/ci-signed-commit "chore(db): install engine migrations and refresh schema" db
