@@ -8,11 +8,28 @@
       <% if recording.scheduled_for %><%= t('newfoundland_labrador_online.municipal_meetings.show.scheduled', time: l(recording.scheduled_for.in_time_zone('America/St_Johns'), format: :long)) %><% end %>
       <%= link_to t('newfoundland_labrador_online.municipal_meetings.show.watch_live'), recording.watch_url, rel: 'noopener', target: '_blank', class: 'btn btn-primary btn-sm', id: 'meeting-watch-live' %>
     </p>
+  <% elsif recording.click_to_load? %>
+    <div data-controller="video-consent">
+      <div class="ratio ratio-16x9 mb-2 bg-body-tertiary border rounded" id="meeting-video" data-video-consent-target="frame">
+        <div class="d-flex flex-column align-items-center justify-content-center text-center p-3">
+          <p class="small mb-2" id="meeting-video-notice"><%= t('newfoundland_labrador_online.municipal_meetings.show.load_notice', provider: recording.video_provider.display_name) %></p>
+          <button type="button" class="btn btn-primary" id="meeting-video-load" aria-describedby="meeting-video-notice" data-action="video-consent#load">
+            <%= t('newfoundland_labrador_online.municipal_meetings.show.load_video', provider: recording.video_provider.display_name) %>
+          </button>
+        </div>
+      </div>
+      <template data-video-consent-target="player">
+        <iframe src="<%= recording.embed_url %>" title="<%= t('newfoundland_labrador_online.municipal_meetings.show.video_title', title: meeting.title) %>"
+                sandbox="allow-scripts allow-same-origin allow-popups allow-presentation" allow="encrypted-media; picture-in-picture; fullscreen"
+                allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </template>
+    </div>
+    <p class="small"><%= link_to t('newfoundland_labrador_online.municipal_meetings.show.watch_on_provider', provider: recording.video_provider.display_name), recording.watch_url, rel: 'noopener', target: '_blank', id: 'meeting-watch-link' %></p>
   <% else %>
     <div class="ratio ratio-16x9 mb-2" id="meeting-video">
       <iframe src="<%= recording.embed_url %>" title="<%= t('newfoundland_labrador_online.municipal_meetings.show.video_title', title: meeting.title) %>"
               allow="encrypted-media; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
     </div>
-    <p class="small"><%= link_to t('newfoundland_labrador_online.municipal_meetings.show.watch_on_provider'), recording.watch_url, rel: 'noopener', target: '_blank', id: 'meeting-watch-link' %></p>
+    <p class="small"><%= link_to t('newfoundland_labrador_online.municipal_meetings.show.watch_on_provider', provider: recording.video_provider.display_name), recording.watch_url, rel: 'noopener', target: '_blank', id: 'meeting-watch-link' %></p>
   <% end %>
 </section>

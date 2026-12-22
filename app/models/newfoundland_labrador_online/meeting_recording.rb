@@ -6,7 +6,7 @@ module NewfoundlandLabradorOnline
   class MeetingRecording < BetterTogether::ApplicationRecord
     self.table_name = 'meeting_recordings'
 
-    PROVIDERS = %w[youtube].freeze
+    PROVIDERS = %w[youtube escribe_isi].freeze
     LIVE_STATUSES = %w[upcoming live past].freeze
     MATCH_METHODS = %w[source_link date_match manual].freeze
 
@@ -19,6 +19,9 @@ module NewfoundlandLabradorOnline
     validates :match_method, inclusion: { in: MATCH_METHODS }
     validates :provider_ref, :watch_url, :embed_url, presence: true
     validates :provider_ref, uniqueness: { scope: %i[meeting_id provider] }
+
+    def video_provider = Meetings::VideoProvider.fetch(provider)
+    delegate :click_to_load?, to: :video_provider
 
     def past? = live_status == 'past'
     def live? = live_status == 'live'

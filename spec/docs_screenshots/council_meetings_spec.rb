@@ -59,6 +59,25 @@ RSpec.describe 'Documentation screenshots for council meetings', :js, type: :fea
     expect(captured('council_meetings_years', callouts, scroll_to: '#council-meetings')).to all(be > 10_000)
   end
 
+  it 'captures an eScribe recording waiting for the viewer to load it' do
+    meeting = NewfoundlandLabradorOnline::Meeting.find_by!(source_id: '11111111-aaaa-4aaa-8aaa-000000000001')
+    meeting.recordings.destroy_all
+    ref = '36ef51ea-96f9-4df4-a7ee-54aa0f96d00f'
+    meeting.update!(starts_at: 1.week.ago, details: { 'video_urls' => [
+                      NewfoundlandLabradorOnline::Meetings::VideoProvider::EscribeIsi.embed_url(ref)
+                    ] })
+    NewfoundlandLabradorOnline::Meetings::RecordingSync.link_stored(source: 'cornerbrook', apply: true)
+    visit "/#{locale}/e/municipalities/nl/corner-brook/meetings/#{meeting.id}"
+    callouts = [{ selector: '#meeting-video', title: 'Nothing loads from eScribe until the viewer asks' }]
+
+    expect(captured('council_meeting_escribe_video', callouts, scroll_to: '#meeting-recording')).to all(be > 10_000)
+
+    expect(page).to have_no_css('#meeting-video iframe')
+    click_button 'meeting-video-load'
+
+    expect(page).to have_css("#meeting-video iframe[src*='#{ref}']")
+  end
+
   def enrich_first_meeting_for(meeting)
     vtt = Rails.root.join('spec/fixtures/meetings/youtube_auto.vtt').read
     NewfoundlandLabradorOnline::Meetings::RecordingEnricher.new(

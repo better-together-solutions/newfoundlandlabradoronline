@@ -216,6 +216,7 @@ fr:
         none: Aucune réunion du conseil n'a encore été enregistrée.
         opens_new_tab: "(s'ouvre dans un nouvel onglet)"
         recent: 12 derniers mois et à venir
+        recording: Enregistrement
         recording_and_transcript: Enregistrement et transcription
         source: Les ordres du jour, les dossiers et les procès-verbaux sont publiés
           par la municipalité sur son portail eScribe et s'ouvrent là-bas.
@@ -228,6 +229,9 @@ fr:
           est le document officiel.
         documents: Ordre du jour et procès-verbaux
         download: Télécharger la transcription (texte)
+        load_notice: La lecture charge le lecteur de %{provider}, qui peut suivre
+          votre visite.
+        load_video: Charger la vidéo de %{provider}
         no_documents: Aucun document n'a été publié pour cette réunion.
         no_recording: Aucun enregistrement n'a été publié pour cette réunion.
         recording: Enregistrement
@@ -236,7 +240,7 @@ fr:
         transcript_summary: 'Afficher la transcription (sous-titres, langue : %{language})'
         video_title: 'Enregistrement de la réunion du conseil : %{title}'
         watch_live: Regarder en direct
-        watch_on_provider: Regarder sur YouTube (s'ouvre dans un nouvel onglet)
+        watch_on_provider: Regarder sur %{provider} (s’ouvre dans un nouvel onglet)
     municipalities:
       card:
         link: Conseil, élus et élections

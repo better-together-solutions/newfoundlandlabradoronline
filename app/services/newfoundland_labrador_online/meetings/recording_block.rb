@@ -9,9 +9,10 @@ module NewfoundlandLabradorOnline
         @meeting = meeting
       end
 
-      # Block ids to attach to the event description, empty when the meeting has no recording.
+      # Block ids to attach to the event description, empty when the meeting has no recording. A video block loads
+      # its player with the page, so recordings that wait for the viewer are left to the meeting page.
       def ids
-        url = @meeting.recordings.min_by(&:created_at)&.watch_url
+        url = @meeting.recordings.reject(&:click_to_load?).min_by(&:created_at)&.watch_url
         return [] unless url
 
         block = BetterTogether::Content::VideoBlock.find_or_initialize_by(platform: @platform, id: block_id)
