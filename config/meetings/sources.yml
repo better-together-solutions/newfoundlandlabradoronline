@@ -7,6 +7,8 @@ cornerbrook:
   council: corner-brook
   time_zone: America/St_Johns
   first_year: 2019
+  # Video provider the recording sync attaches to this source's meetings (matched by date and body).
+  recordings: youtube
   # City hall (https://www.cornerbrook.com/contact/). Optional: without an address, events are located at the settlement.
   address:
     name: City Hall
@@ -28,3 +30,150 @@ cornerbrook:
       name: Committee of the Whole
       icon: fas fa-users
       color: '#D55E00'
+# Documents only for now: videos are hosted by eScribe (iSi Live), which has no provider here yet.
+# Types are matched after whitespace is squished, so eScribe's double spaces do not matter.
+stjohns:
+  adapter: escribe
+  portal: https://pub-stjohns.escribemeetings.com
+  council: st-john-s
+  time_zone: America/St_Johns
+  first_year: 2019
+  bodies:
+    'Regular Council Meeting':
+      key: regular
+      kind: council
+      name: 'Regular Council Meeting'
+      icon: fas fa-landmark
+      color: '#0072B2'
+    'Committee of the Whole':
+      key: committee_of_the_whole
+      kind: council
+      name: 'Committee of the Whole'
+      icon: fas fa-users
+      color: '#D55E00'
+    'Committee of the Whole - CANCELLED':
+      key: committee_of_the_whole
+      kind: council
+      name: 'Committee of the Whole'
+      icon: fas fa-users
+      color: '#D55E00'
+    'Audit and Accountability Standing Committee':
+      key: audit_accountability
+      kind: committee
+      name: 'Audit and Accountability Standing Committee'
+      icon: fas fa-scale-balanced
+      color: '#4A9BC8'
+    'Arts and Culture Advisory Committee':
+      key: arts_culture
+      kind: committee
+      name: 'Arts and Culture Advisory Committee'
+      icon: fas fa-masks-theater
+      color: '#CC79A7'
+    'Built Heritage Experts Panel':
+      key: built_heritage
+      kind: committee
+      name: 'Built Heritage Experts Panel'
+      icon: fas fa-monument
+      color: '#8C6D31'
+    'Environment and Sustainability Experts Panel':
+      key: environment_sustainability
+      kind: committee
+      name: 'Environment and Sustainability Experts Panel'
+      icon: fas fa-leaf
+      color: '#009E73'
+    'Inclusion Advisory Committee':
+      key: inclusion
+      kind: committee
+      name: 'Inclusion Advisory Committee'
+      icon: fas fa-universal-access
+      color: '#6A3D9A'
+    '-Inclusion Advisory Committee':
+      key: inclusion
+      kind: committee
+      name: 'Inclusion Advisory Committee'
+      icon: fas fa-universal-access
+      color: '#6A3D9A'
+    'Seniors Advisory Committee':
+      key: seniors
+      kind: committee
+      name: 'Seniors Advisory Committee'
+      icon: fas fa-person-cane
+      color: '#C38700'
+    'Youth Engagement Working Group':
+      key: youth_engagement
+      kind: committee
+      name: 'Youth Engagement Working Group'
+      icon: fas fa-child
+      color: '#B15928'
+    'Youth Advisory Committee':
+      key: youth_advisory
+      kind: committee
+      name: 'Youth Advisory Committee'
+      icon: fas fa-child
+      color: '#B15928'
+    'Anti-Racism Working Group':
+      key: anti_racism
+      kind: committee
+      name: 'Anti-Racism Working Group'
+      icon: fas fa-hands-holding-heart
+      color: '#A6003C'
+    'Affordable Housing Working Group':
+      key: affordable_housing
+      kind: committee
+      name: 'Affordable Housing Working Group'
+      icon: fas fa-house
+      color: '#1B7837'
+    'Sustainable and Active Mobility Advisory Committee':
+      key: active_mobility
+      kind: committee
+      name: 'Sustainable and Active Mobility Advisory Committee'
+      icon: fas fa-bicycle
+      color: '#2A7AB1'
+    'Bike St. John''s Advisory Commitee':
+      key: bike_st_johns
+      kind: committee
+      name: 'Bike St. John''s Advisory Committee'
+      icon: fas fa-bicycle
+      color: '#2A7AB1'
+    'Regional Fire Services Committee':
+      key: regional_fire
+      kind: committee
+      name: 'Regional Fire Services Committee'
+      icon: fas fa-fire-extinguisher
+      color: '#D7301F'
+    'Regional Water Services Committee':
+      key: regional_water
+      kind: committee
+      name: 'Regional Water Services Committee'
+      icon: fas fa-droplet
+      color: '#1F78B4'
+    'Regional Wastewater Committee':
+      key: regional_wastewater
+      kind: committee
+      name: 'Regional Wastewater Committee'
+      icon: fas fa-droplet
+      color: '#1F78B4'
+    'St. John''s Local Immigration Partnership Council':
+      key: immigration_partnership
+      kind: committee
+      name: 'St. John''s Local Immigration Partnership Council'
+      icon: fas fa-earth-americas
+      color: '#5E4FA2'
+    'Municipalities NL Youth Parliament':
+      key: youth_parliament
+      kind: committee
+      name: 'Youth Parliament'
+      icon: fas fa-landmark-flag
+      color: '#6B6B6B'
+    'Youth Parliament':
+      key: youth_parliament
+      kind: committee
+      name: 'Youth Parliament'
+      icon: fas fa-landmark-flag
+      color: '#6B6B6B'
+    'Swearing In Ceremony':
+      key: ceremony
+      kind: council
+      name: 'Swearing In Ceremony'
+      icon: fas fa-landmark-flag
+      color: '#6B6B6B'

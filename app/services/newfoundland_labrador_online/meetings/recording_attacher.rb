@@ -49,11 +49,17 @@ module NewfoundlandLabradorOnline
 
       def by_date(scope)
         day = Date.iso8601(@selector[:date].to_s)
-        range = Time.find_zone!(ZONE).local(day.year, day.month, day.day).then { |from| from..from.end_of_day }
-        scope = scope.where(starts_at: range)
+        scope = scope.where(starts_at: Time.find_zone!(ZONE).local(day.year, day.month, day.day).all_day,
+                            source: video_sources)
         @selector[:body_key].present? ? scope.where(body_key: @selector[:body_key]) : scope
       rescue Date::Error
         Meeting.none
+      end
+
+      # A date and body are only unique within a council, so match the councils whose videos come from this provider.
+      def video_sources
+        YAML.load_file(Rails.root.join('config/meetings/sources.yml'))
+            .select { |_, config| config['recordings'] == 'youtube' }.keys
       end
 
       def conflict_for(meeting)

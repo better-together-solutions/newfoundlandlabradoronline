@@ -10,6 +10,20 @@
   <section id="council-meetings" data-controller="meeting-filter" aria-labelledby="council-meetings-heading">
     <h2 class="h4" id="council-meetings-heading"><%= t('.heading') %></h2>
 
+    <% if @years.size > 1 %>
+      <nav aria-label="<%= t('.years_label') %>" id="meeting-years">
+        <ul class="nav nav-pills small mb-3">
+          <% [[nil, t('.recent')], *@years.map { |year| [year, year] }, ['all', t('.all_years')]].each do |value, label| %>
+            <li class="nav-item">
+              <%= link_to label, newfoundland_labrador_online_municipality_meetings_path(province_code(settlement), settlement, year: value, locale: I18n.locale),
+                          class: ['nav-link py-1', ('active' if @year == value)], id: "meeting-year-#{value || 'recent'}",
+                          aria: { current: ('page' if @year == value) } %>
+            </li>
+          <% end %>
+        </ul>
+      </nav>
+    <% end %>
+
     <% if @categories.any? %>
       <div class="d-flex flex-wrap gap-2 mb-3" id="meeting-filters" role="group" aria-label="<%= t('.filter_label') %>">
         <% @categories.each do |category| %>

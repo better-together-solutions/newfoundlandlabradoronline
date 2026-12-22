@@ -20,7 +20,7 @@ RSpec.describe NewfoundlandLabradorOnline::Meetings::RefreshJob, type: :job do
 
   it 'imports recent and coming meetings from each source', :aggregate_failures do
     expect { described_class.perform_now }.to change(NewfoundlandLabradorOnline::Meeting, :count).from(0).to(3)
-    expect(source).to have_received(:fetch).with(from: Date.new(2026, 8, 2), to: Date.new(2027, 10, 1))
+    expect(source).to have_received(:fetch).with(from: Date.new(2026, 8, 2), to: Date.new(2027, 10, 1)).twice
   end
 
   it 'is scheduled daily with a job that exists', :aggregate_failures do

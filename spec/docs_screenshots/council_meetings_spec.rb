@@ -51,6 +51,14 @@ RSpec.describe 'Documentation screenshots for council meetings', :js, type: :fea
     expect(captured('council_meetings_filtered', callouts, scroll_to: '#council-meetings')).to all(be > 10_000)
   end
 
+  it 'captures the year filter once meetings span more than one year' do
+    NewfoundlandLabradorOnline::Meeting.order(:starts_at).first.update!(starts_at: Time.zone.parse('2021-03-01 19:00'))
+    visit "/#{locale}/e/municipalities/nl/corner-brook/meetings"
+    callouts = [{ selector: '#meeting-years', title: 'Recent and upcoming by default; older years on request' }]
+
+    expect(captured('council_meetings_years', callouts, scroll_to: '#council-meetings')).to all(be > 10_000)
+  end
+
   def enrich_first_meeting_for(meeting)
     vtt = Rails.root.join('spec/fixtures/meetings/youtube_auto.vtt').read
     NewfoundlandLabradorOnline::Meetings::RecordingEnricher.new(
