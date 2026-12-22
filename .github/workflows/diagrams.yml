@@ -4,6 +4,9 @@ on:
   pull_request:
     branches: ['**']
 
+permissions:
+  contents: read
+
 jobs:
   render-and-verify:
     runs-on: ubuntu-latest
