@@ -29,6 +29,9 @@ module NewfoundlandLabradorOnline
 
     def cancelled? = status == 'cancelled'
     def held? = status == 'held'
+
+    # Decided by the clock, not the stored status, which is only as fresh as the last import.
+    def upcoming? = !cancelled? && starts_at.future?
     def category = event&.categories&.first
 
     # Meetings are public records, so the attachable registry may always render them.

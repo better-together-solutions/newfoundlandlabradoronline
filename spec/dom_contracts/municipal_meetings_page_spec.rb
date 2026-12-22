@@ -43,6 +43,18 @@ RSpec.describe 'Municipal meetings page', type: :request do
     expect(response.body).not_to include('/rails/active_storage')
   end
 
+  it 'badges only meetings still to come, whatever status the last import stored', :aggregate_failures do
+    row = "##{ActionView::RecordIdentifier.dom_id(meeting)}"
+    get "/#{locale}/e/municipalities/nl/corner-brook/meetings"
+    expect(Nokogiri::HTML(response.body).at_css("#{row} .meeting-upcoming")).to be_present
+
+    travel_to(Time.zone.parse('2026-11-30 12:00'))
+    get "/#{locale}/e/municipalities/nl/corner-brook/meetings"
+
+    expect(meeting.status).to eq('scheduled')
+    expect(Nokogiri::HTML(response.body).css('.meeting-upcoming')).to be_empty
+  end
+
   it 'shows the meetings tab on the municipality overview' do
     get "/#{locale}/e/municipalities/nl/corner-brook"
 

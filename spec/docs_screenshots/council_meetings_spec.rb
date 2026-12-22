@@ -10,8 +10,12 @@ require 'rails_helper'
 # Assets land in docs/screenshots/{desktop,mobile}/. Open each PNG and confirm the target is in frame.
 RSpec.describe 'Documentation screenshots for council meetings', :js, type: :feature do
   include RequestSpecHelper
+  include ActiveSupport::Testing::TimeHelpers
 
   let(:locale) { I18n.default_locale }
+
+  # Between the fixture meetings, so one is still to come and one has passed.
+  around { |example| travel_to(Time.zone.parse('2026-10-01 12:00')) { example.run } }
 
   before do
     skip 'set RUN_DOCS_SCREENSHOTS=1 to capture documentation screenshots' unless ENV['RUN_DOCS_SCREENSHOTS']
@@ -31,7 +35,8 @@ RSpec.describe 'Documentation screenshots for council meetings', :js, type: :fea
 
   it 'captures the meetings timeline with its filters' do
     callouts = [{ selector: '#meeting-filters', title: 'One toggle per meeting type, all on' },
-                { selector: '#meetings-timeline', title: 'One timeline; documents link to the portal' }]
+                { selector: '#meetings-timeline', title: 'One timeline; documents link to the portal' },
+                { selector: '.meeting-upcoming', title: 'Only meetings still to come are badged' }]
 
     expect(captured('council_meetings', callouts, scroll_to: '#council-meetings')).to all(be > 10_000)
   end

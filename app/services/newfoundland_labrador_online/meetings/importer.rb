@@ -33,10 +33,7 @@ module NewfoundlandLabradorOnline
 
       private
 
-      def missing(_council)
-        @result.missing_bodies << @config.fetch('council')
-        @result
-      end
+      def missing(_council) = @result.tap { |result| result.missing_bodies << @config.fetch('council') }
 
       def council_settlement
         BetterTogether::Geography::Settlement.friendly.find(@config.fetch('council'))
@@ -52,10 +49,15 @@ module NewfoundlandLabradorOnline
       def import(council, data)
         checksum = Digest::SHA256.hexdigest(JSON.generate(data.sort_by { |key, _| key.to_s }))
         meeting = Meeting.find_by(source: @source_key, source_id: data[:source_id])
-        return @result.unchanged += 1 if meeting&.source_checksum == checksum
+        return @result.unchanged += 1 if current?(meeting, data, checksum)
 
         meeting ? @result.updated += 1 : @result.created += 1
         write(council, data, meeting, checksum) if @apply
+      end
+
+      # A passed meeting is rewritten even when the source says nothing new, so its stored status catches up.
+      def current?(meeting, data, checksum)
+        meeting&.source_checksum == checksum && meeting.status == status_for(data)
       end
 
       def write(council, data, meeting, checksum)

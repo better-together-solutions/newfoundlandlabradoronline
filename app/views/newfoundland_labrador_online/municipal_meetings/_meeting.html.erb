@@ -13,7 +13,7 @@
       <% end %>
       <% if meeting.cancelled? %>
         <span class="badge text-bg-dark meeting-cancelled"><%= t('newfoundland_labrador_online.municipal_meetings.index.cancelled') %></span>
-      <% elsif !meeting.held? %>
+      <% elsif meeting.upcoming? %>
         <span class="badge text-bg-info meeting-upcoming"><%= t('newfoundland_labrador_online.municipal_meetings.index.upcoming') %></span>
       <% end %>
     </div>
