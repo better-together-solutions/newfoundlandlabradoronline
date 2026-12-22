@@ -6,6 +6,9 @@
 # run tests and linters.
 name: "Ruby on Rails CI"
 on: push
+# Read only by default: these jobs run third-party gem code.
+permissions:
+  contents: read
 jobs:
   rspec:
     runs-on: ubuntu-latest
