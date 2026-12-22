@@ -203,6 +203,7 @@ fr:
     municipal_meetings:
       index:
         all_meetings: Toutes les réunions du conseil de %{name}
+        all_years: Toutes les années
         cancelled: Annulée
         documents:
           additional: Document supplémentaire
@@ -214,10 +215,12 @@ fr:
         heading: Réunions du conseil
         none: Aucune réunion du conseil n'a encore été enregistrée.
         opens_new_tab: "(s'ouvre dans un nouvel onglet)"
+        recent: 12 derniers mois et à venir
         recording_and_transcript: Enregistrement et transcription
         source: Les ordres du jour, les dossiers et les procès-verbaux sont publiés
           par la municipalité sur son portail eScribe et s'ouvrent là-bas.
         upcoming: À venir
+        years_label: Choisir les années affichées
       show:
         all_meetings: Toutes les réunions du conseil de %{name}
         automatic_notice: Ces sous-titres ont été générés automatiquement et peuvent

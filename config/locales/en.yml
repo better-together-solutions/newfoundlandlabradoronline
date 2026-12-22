@@ -202,6 +202,7 @@ en:
     municipal_meetings:
       index:
         all_meetings: All %{name} council meetings
+        all_years: All years
         cancelled: Cancelled
         documents:
           additional: Additional document
@@ -213,10 +214,12 @@ en:
         heading: Council meetings
         none: No council meetings have been recorded yet.
         opens_new_tab: "(opens in a new tab)"
+        recent: Last 12 months and upcoming
         recording_and_transcript: Recording and transcript
         source: Agendas, packages and minutes are published by the municipality on
           its eScribe portal and open there.
         upcoming: Upcoming
+        years_label: Choose the years to show
       show:
         all_meetings: All %{name} council meetings
         automatic_notice: These captions were generated automatically and may contain

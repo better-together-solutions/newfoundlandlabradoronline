@@ -50,13 +50,14 @@ module NewfoundlandLabradorOnline
         { source_id: row.fetch('ID'), title:, body_type: CGI.unescapeHTML(row.fetch('MeetingType')).squish,
           starts_at: starts_at(row.fetch('StartDate')), location: row['Location'].presence,
           portal_url: portal_url(row),
-          status: status_for(title),
+          status: status_for(title, row.fetch('MeetingType')),
           **links(row['MeetingDocumentLink']) }
       end
 
       def links(links) = { documents: documents(links), video_urls: video_urls(links) }
 
-      def status_for(title) = title.match?(/cancel/i) ? 'cancelled' : 'scheduled'
+      # Some portals put the cancellation in the meeting type rather than the name.
+      def status_for(*labels) = labels.any? { |label| label.match?(/cancel/i) } ? 'cancelled' : 'scheduled'
 
       def portal_url(row)
         row['Url'].presence || "#{@portal}/Meeting.aspx?Id=#{row['ID']}&Agenda=Agenda&lang=English"

@@ -55,6 +55,21 @@ RSpec.describe 'Municipal meetings page', type: :request do
     expect(Nokogiri::HTML(response.body).css('.meeting-upcoming')).to be_empty
   end
 
+  it 'offers a year filter once there is more than one year of meetings', :aggregate_failures do
+    path = "/#{locale}/e/municipalities/nl/corner-brook/meetings"
+    get path
+    expect(Nokogiri::HTML(response.body).at_css('#meeting-years')).to be_nil
+
+    meeting.update!(starts_at: Time.zone.parse('2021-03-01 19:00'))
+    row = "##{ActionView::RecordIdentifier.dom_id(meeting)}"
+    { nil => false, '2021' => true, 'all' => true, '1999' => false }.each do |year, listed|
+      get path, params: { year: }.compact
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css('#meeting-years')).to be_present
+      expect(page.at_css(row).present?).to be(listed), "year=#{year.inspect}"
+    end
+  end
+
   it 'shows the meetings tab on the municipality overview' do
     get "/#{locale}/e/municipalities/nl/corner-brook"
 

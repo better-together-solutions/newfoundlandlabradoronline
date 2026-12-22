@@ -159,3 +159,15 @@ once it merges.
 `config/meetings/sources.yml` from 60 days back to a year ahead, so new and rescheduled meetings appear and passed
 ones are marked held. The "Upcoming" badge comes from the meeting's start time, not the stored status.
 `nlo:meetings:import` still runs the same import by hand (dry run unless `APPLY=1`).
+
+## Meeting sources
+
+`config/meetings/sources.yml` has one entry per council. The meetings page shows the last 12 months and everything upcoming, with one link per year and "All years".
+
+St. John's (`stjohns`) imports documents only: its videos are hosted by eScribe, which has no video provider here yet. Some of its cancellations are recorded in the meeting type ("Committee of the Whole - CANCELLED") rather than the name.
+
+`recordings: youtube` marks the sources whose meetings the recording API may match by date and body. Without it, a video could attach to another council's meeting held the same day.
+
+First import is an operator step, dry run first: `bin/rails nlo:meetings:import SOURCE=stjohns`, then `APPLY=1`. The daily refresh only covers the last 60 days and the coming year.
+
+![Year filter](screenshots/desktop/council_meetings_years.png)

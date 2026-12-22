@@ -10,6 +10,8 @@ module NewfoundlandLabradorOnline
     before_action :load_municipality
 
     def index
+      @years = meeting_years
+      @year = selected_year
       @meetings = council_meetings
       @categories = @meetings.filter_map(&:category).uniq.sort_by { |category| category.name.to_s }
     end
@@ -44,11 +46,33 @@ module NewfoundlandLabradorOnline
              .find(params[:meeting_id])
     end
 
+    def meeting_years
+      Meeting.where(body: @municipality.council).pluck(:starts_at)
+             .map { |time| time.in_time_zone(Meetings::RecordingAttacher::ZONE).year }.uniq.sort.reverse
+    end
+
+    # nil is the default view (the last year and everything upcoming), 'all' is everything.
+    def selected_year
+      return 'all' if params[:year] == 'all'
+
+      @years.find { |year| year.to_s == params[:year] }
+    end
+
+    def within_year(scope)
+      case @year
+      when 'all' then scope
+      when Integer then scope.where(starts_at: Time.find_zone!(Meetings::RecordingAttacher::ZONE).local(@year).all_year)
+      else
+        recent = scope.where(starts_at: 1.year.ago..)
+        recent.exists? ? recent : scope
+      end
+    end
+
     # Events, their slugs and categories are preloaded so the query count stays flat as meetings are added.
     def council_meetings
-      Meeting.where(body: @municipality.council).newest_first
-             .includes(:documents, :recordings, event: [:string_translations,
-                                                        { categories: :string_translations }]).to_a
+      scope = within_year(Meeting.where(body: @municipality.council))
+      scope.newest_first
+           .includes(:documents, :recordings, event: [:string_translations, { categories: :string_translations }]).to_a
     end
   end
 end
