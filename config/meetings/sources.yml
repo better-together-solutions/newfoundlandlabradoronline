@@ -62,7 +62,7 @@ stjohns:
       kind: committee
       name: 'Audit and Accountability Standing Committee'
       icon: fas fa-scale-balanced
-      color: '#56B4E9'
+      color: '#4A9BC8'
     'Arts and Culture Advisory Committee':
       key: arts_culture
       kind: committee
@@ -98,7 +98,7 @@ stjohns:
       kind: committee
       name: 'Seniors Advisory Committee'
       icon: fas fa-person-cane
-      color: '#E69F00'
+      color: '#C38700'
     'Youth Engagement Working Group':
       key: youth_engagement
       kind: committee

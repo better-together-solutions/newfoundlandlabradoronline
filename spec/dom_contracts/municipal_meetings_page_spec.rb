@@ -70,6 +70,16 @@ RSpec.describe 'Municipal meetings page', type: :request do
     end
   end
 
+  it 'marks all years as current when nothing is recent enough for the default view', :aggregate_failures do
+    meeting.update!(starts_at: Time.zone.parse('2021-03-01 19:00'))
+    travel_to(Time.zone.parse('2029-01-01 12:00'))
+    get "/#{locale}/e/municipalities/nl/corner-brook/meetings"
+
+    page = Nokogiri::HTML(response.body)
+    expect(page.at_css('#meeting-year-all')['aria-current']).to eq('page')
+    expect(page.css('.meeting-row').size).to eq(NewfoundlandLabradorOnline::Meeting.count)
+  end
+
   it 'shows the meetings tab on the municipality overview' do
     get "/#{locale}/e/municipalities/nl/corner-brook"
 

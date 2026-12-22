@@ -47,30 +47,32 @@ module NewfoundlandLabradorOnline
     end
 
     def meeting_years
-      Meeting.where(body: @municipality.council).pluck(:starts_at)
-             .map { |time| time.in_time_zone(Meetings::RecordingAttacher::ZONE).year }.uniq.sort.reverse
+      council_scope.pluck(:starts_at)
+                   .map { |time| time.in_time_zone(Meetings::RecordingAttacher::ZONE).year }.uniq.sort.reverse
     end
 
-    # nil is the default view (the last year and everything upcoming), 'all' is everything.
+    # nil is the default view (the last year and everything upcoming), 'all' is everything. A council with nothing
+    # that recent gets everything, so the year links show what is on the page.
     def selected_year
       return 'all' if params[:year] == 'all'
 
-      @years.find { |year| year.to_s == params[:year] }
+      @years.find { |year| year.to_s == params[:year] } || ('all' unless recent(council_scope).exists?)
     end
+
+    def council_scope = Meeting.where(body: @municipality.council)
+    def recent(scope) = scope.where(starts_at: 1.year.ago..)
 
     def within_year(scope)
       case @year
       when 'all' then scope
       when Integer then scope.where(starts_at: Time.find_zone!(Meetings::RecordingAttacher::ZONE).local(@year).all_year)
-      else
-        recent = scope.where(starts_at: 1.year.ago..)
-        recent.exists? ? recent : scope
+      else recent(scope)
       end
     end
 
     # Events, their slugs and categories are preloaded so the query count stays flat as meetings are added.
     def council_meetings
-      scope = within_year(Meeting.where(body: @municipality.council))
+      scope = within_year(council_scope)
       scope.newest_first
            .includes(:documents, :recordings, event: [:string_translations, { categories: :string_translations }]).to_a
     end
