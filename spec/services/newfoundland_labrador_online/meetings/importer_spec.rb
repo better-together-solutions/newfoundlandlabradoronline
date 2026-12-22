@@ -5,6 +5,7 @@ require 'rails_helper'
 # rubocop:disable-next RSpec/ExampleLength, RSpec/MultipleExpectations
 RSpec.describe NewfoundlandLabradorOnline::Meetings::Importer do
   include RequestSpecHelper
+  include ActiveSupport::Testing::TimeHelpers
 
   let(:settlement) { BetterTogether::Geography::Settlement.friendly.find('corner-brook') }
   let(:council) { NewfoundlandLabradorOnline::Civic::Municipality.for(settlement).council }
@@ -120,6 +121,26 @@ RSpec.describe NewfoundlandLabradorOnline::Meetings::Importer do
     expect(import_meetings(meetings: changed).counts).to eq(created: 0, updated: 1, unchanged: 2)
     expect(NewfoundlandLabradorOnline::Meeting.count).to eq(3)
     expect(BetterTogether::Event.where('source_id LIKE ?', 'cornerbrook:%').count).to eq(3)
+  end
+
+  it 'marks a passed meeting held even when the source data has not changed', :aggregate_failures do
+    travel_to(Time.zone.parse('2026-10-01 12:00')) { import_meetings }
+    expect(meeting.status).to eq('scheduled')
+
+    travel_to(Time.zone.parse('2026-11-30 12:00')) do
+      expect(import_meetings.counts).to eq(created: 0, updated: 1, unchanged: 2)
+    end
+    expect(meeting.reload.status).to eq('held')
+  end
+
+  it 'moves a rescheduled meeting and its event', :aggregate_failures do
+    import_meetings
+    moved_to = Time.zone.parse('2026-11-02 19:00')
+    moved = fixture_meetings.map { |m| m[:source_id].end_with?('001') ? m.merge(starts_at: moved_to) : m }
+    import_meetings(meetings: moved)
+
+    expect(meeting.starts_at).to eq(moved_to)
+    expect(meeting.event.starts_at).to eq(moved_to)
   end
 
   it 'drops documents the portal no longer lists' do

@@ -1,0 +1,6 @@
+# Host app schedule. Community Engine merges this after its own schedule (see its sidekiq_scheduler initializer).
+"newfoundland_labrador_online:meetings:refresh_daily":
+  cron: "30 9 * * *" # daily at 09:30 UTC, early morning in St. John's
+  class: "NewfoundlandLabradorOnline::Meetings::RefreshJob"
+  queue: "maintenance"
+  description: "Re-read council meeting calendars so new, moved and passed meetings stay current"

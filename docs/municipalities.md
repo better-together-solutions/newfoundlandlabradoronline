@@ -152,3 +152,10 @@ weather feature, using Environment and Climate Change Canada data. This app only
 
 The CE gem is temporarily pinned to the head of community-engine-rails PR #2070. Repin to the main merge commit
 once it merges.
+
+## Council meeting refresh
+
+`config/sidekiq_scheduler.yml` runs `Meetings::RefreshJob` daily. It re-reads each source in
+`config/meetings/sources.yml` from 60 days back to a year ahead, so new and rescheduled meetings appear and passed
+ones are marked held. The "Upcoming" badge comes from the meeting's start time, not the stored status.
+`nlo:meetings:import` still runs the same import by hand (dry run unless `APPLY=1`).
