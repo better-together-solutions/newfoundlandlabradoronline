@@ -24,6 +24,7 @@ RSpec.describe 'eScribe meeting recordings', type: :request do
     expect(provider.reference_from("#{provider::ORIGIN}/Players/ISIStandAlonePlayer.aspx?Id=abc")).to be_nil
   end
 
+  # rubocop:disable-next RSpec/ExampleLength
   it 'links stored video links only when applied, and only once', :aggregate_failures do
     sync = NewfoundlandLabradorOnline::Meetings::RecordingSync
     expect { expect(sync.link_stored(source: 'cornerbrook')).to eq(1) }
