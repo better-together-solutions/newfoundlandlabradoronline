@@ -74,7 +74,7 @@ module NewfoundlandLabradorOnline
     end
 
     def any_membership?(gates, person, on)
-      BetterTogether::PersonCommunityMembership.where(member_id: person.id, status: 'active',
+      BetterTogether::PersonCommunityMembership.where(member_id: person.id,
                                                       joinable_id: gates.map(&:source_community_id))
                                                .held_on(on.to_time).exists?
     end

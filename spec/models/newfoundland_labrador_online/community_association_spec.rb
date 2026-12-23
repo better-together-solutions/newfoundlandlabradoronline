@@ -74,6 +74,17 @@ RSpec.describe NewfoundlandLabradorOnline::CommunityAssociation do
       expect(child.eligibility_for(person)).to eq(:member)
     end
 
+    it 'counts an ended term on its past dates but not a suspended one', :aggregate_failures do
+      associate(parent, child, 'drawn_from', participation: 'members_only')
+      membership = join(person, parent, status: 'ended', starts_at: 3.years.ago, ends_at: 1.year.ago)
+
+      expect(child.eligibility_for(person, on: 2.years.ago)).to eq(:member)
+      expect(child.eligibility_for(person)).to eq(:ineligible)
+
+      membership.update!(status: 'suspended', ends_at: nil)
+      expect(child.eligibility_for(person)).to eq(:ineligible)
+    end
+
     it 'treats one eligibility group as any-of and groups as all-of', :aggregate_failures do
       party = civic_community(NewfoundlandLabradorOnline::PartyCommunity)
       partner = civic_community(NewfoundlandLabradorOnline::PartyCommunity)

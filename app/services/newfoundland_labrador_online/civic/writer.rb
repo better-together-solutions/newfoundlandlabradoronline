@@ -64,12 +64,18 @@ module NewfoundlandLabradorOnline
           member_id: person.id, joinable: community, role: Civic.role(role_identifier),
           starts_at: Civic.local_midnight(window.first)
         )
-        membership.assign_attributes(status: 'active', skip_notifications: true, skip_eligibility: true)
+        prepare_quiet_load(membership)
         # An open window never reopens a membership that a later term has already closed.
         membership.ends_at = Civic.local_midnight(window.last) if window.last || membership.new_record?
         (membership.mandate || membership.build_mandate).assign_attributes(mandate_attributes)
         membership.save!
         membership
+      end
+
+      # A source re-read never lifts a suspension or reopens a membership someone ended.
+      def prepare_quiet_load(membership)
+        membership.assign_attributes(skip_notifications: true, skip_eligibility: true)
+        membership.status = 'active' if membership.new_record? || membership.pending?
       end
     end
   end
