@@ -1,85 +1,53 @@
 # frozen_string_literal: true
 
 module NewfoundlandLabradorOnline
-  # Time-boxes person-community memberships (starts_at, ends_at) so a role can be held in successive terms, and
-  # applies community association eligibility. Memberships without dates behave exactly as before.
+  # NLO's additions to CE's membership lifecycle: date lookups for past councils, mandates, community association
+  # eligibility and cascading term ends. What counts as current is CE's rule (active status and inside its dates).
   module MembershipTimeBox
     extend ActiveSupport::Concern
 
-    # Window queries; .active narrows the CE status scope to memberships whose window includes now.
-    module ActiveWindow
-      def active
-        super.held_on(Time.current)
+    # Date lookups. held_on answers who held a role on a date: suspended and pending rows never count.
+    module DateLookups
+      def in_window(time)
+        where(started_before(time)).where(not_ended_by(time))
       end
 
       def held_on(time)
-        t = arel_table
-        where(t[:starts_at].eq(nil).or(t[:starts_at].lteq(time))).where(t[:ends_at].eq(nil).or(t[:ends_at].gt(time)))
-      end
-
-      def overlapping(from, to)
-        t = arel_table
-        scope = all
-        scope = scope.where(t[:starts_at].eq(nil).or(t[:starts_at].lt(to))) if to
-        from ? scope.where(t[:ends_at].eq(nil).or(t[:ends_at].gt(from))) : scope
+        in_window(time).recorded
       end
     end
 
     prepended do
-      singleton_class.prepend(ActiveWindow)
-      attr_accessor :skip_notifications, :skip_eligibility
+      singleton_class.prepend(DateLookups)
+      attr_accessor :skip_eligibility
 
       has_one :mandate, class_name: 'NewfoundlandLabradorOnline::MembershipMandate', foreign_key: :membership_id,
                         inverse_of: :membership, dependent: :destroy, validate: true,
                         autosave: true
-      # The window-aware overlap check below replaces CE's one-role-per-person uniqueness.
-      validators_on(:role_id).grep(ActiveRecord::Validations::UniquenessValidator).each do |validator|
-        _validators[:role_id].delete(validator)
-        skip_callback(:validate, validator)
-      end
-
       # CE scopes the role to the community resource type; subtype roles carry the subtype name instead.
       belongs_to :role, -> { where(resource_type: BetterTogether::Resourceful.allowed_resource_classes) },
                  optional: true
       validate :role_fits_community
 
-      scope :current, -> { held_on(Time.current) }
-      scope :former, -> { where.not(ends_at: nil).where(arel_table[:ends_at].lteq(Time.current)) }
-      scope :upcoming, -> { where(arel_table[:starts_at].gt(Time.current)) }
+      # Terms that happened or are happening: active, or ended with the end date on record.
+      scope :recorded, lambda {
+        t = arel_table
+        where(t[:status].eq('active').or(t[:status].eq('ended').and(t[:ends_at].not_eq(nil))))
+      }
+      scope :former, -> { recorded.where(arel_table[:ends_at].lteq(Time.current)) }
+      scope :upcoming, -> { where(status: 'active').where(arel_table[:starts_at].gt(Time.current)) }
 
-      validate :window_is_ordered
-      validate :holdings_do_not_overlap
       validate :community_associations_allow_membership, on: :create
       after_commit :schedule_window_cache_expiry, :end_dependent_memberships
     end
 
-    def current?(at: Time.current)
-      (starts_at.nil? || starts_at <= at) && (ends_at.nil? || ends_at > at)
-    end
-
     private
-
-    def window_is_ordered
-      return unless starts_at && ends_at && ends_at <= starts_at
-
-      errors.add(:ends_at, :after_start, message: 'must be after the start')
-    end
 
     def role_fits_community
       return if role.nil? || joinable.nil? || role.resource_type == 'BetterTogether::Community'
       return if role.resource_type == joinable.class.name
 
       errors.add(:role_id, :invalid, message: 'is not available for this type of community')
-    end
-
-    def holdings_do_not_overlap
-      return if member_id.blank? || joinable_id.blank? || role_id.blank?
-
-      errors.add(:role_id, :taken, message: 'is already held in an overlapping period') if overlapping_holdings.exists?
-    end
-
-    def overlapping_holdings
-      self.class.where(member_id:, joinable_id:, role_id:).where.not(id:).overlapping(starts_at, ends_at)
     end
 
     def community_associations_allow_membership
@@ -122,7 +90,7 @@ module NewfoundlandLabradorOnline
     end
 
     def remaining_in_source?
-      self.class.where(member_id:, joinable_id:).where.not(id:).held_on(ends_at).exists?
+      self.class.where(member_id:, joinable_id:).where.not(id:).in_window(ends_at).exists?
     end
 
     def notify_member_of_creation_if_active

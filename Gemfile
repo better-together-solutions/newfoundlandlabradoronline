@@ -11,7 +11,7 @@ gem 'aws-sdk-s3', require: false
 # Use the published version of better_together for production
 gem 'better_together', '~> 0.11.0',
     github: 'better-together-org/community-engine-rails',
-    ref: 'f2e83f81207d4839be81b614153be07a960229a8'
+    ref: '54aaa22973e149f60e1d0d7d910fd93e22d7e3b8'
 
 # Use the local development version of better_together
 # gem 'better_together', path: '/community-engine'

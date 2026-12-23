@@ -21,13 +21,13 @@ module NewfoundlandLabradorOnline
 
       # Sitting members of the legislatures, optionally limited to some districts.
       def current_holdings(region_ids: nil)
-        build(seat_memberships(region_ids).held_on(Time.current))
+        build(seat_memberships(region_ids).current)
       end
 
       # Sitting (current: true) or former members of one legislature, by district name.
       def legislature_holdings(legislature, current: true)
         scope = seat_memberships.where(joinable_id: legislature.id)
-        scope = current ? scope.held_on(Time.current) : scope.former
+        scope = current ? scope.current : scope.former
         build(scope, order: :desc).sort_by { |holding| [holding.region.name, -holding.membership.starts_at.to_i] }
       end
 
@@ -61,7 +61,7 @@ module NewfoundlandLabradorOnline
       def party_holdings(party)
         return [] unless party.community_id
 
-        memberships = party_memberships(party.community_id).includes(:mandate, member: PERSON_PRELOAD)
+        memberships = party_memberships(party.community_id).recorded.includes(:mandate, member: PERSON_PRELOAD)
         memberships.order(starts_at: :desc).map { |m| PartyHolding.new(membership: m, political_party: party) }
       end
 
@@ -84,7 +84,7 @@ module NewfoundlandLabradorOnline
       end
 
       def build(scope, order: :asc)
-        memberships = scope.includes(:mandate, member: PERSON_PRELOAD).order(starts_at: order).to_a
+        memberships = scope.recorded.includes(:mandate, member: PERSON_PRELOAD).order(starts_at: order).to_a
         return [] if memberships.empty?
 
         lookups = Lookups.new(memberships)
@@ -129,7 +129,7 @@ module NewfoundlandLabradorOnline
         def party_rows_by_member
           @party_rows_by_member ||= begin
             parties = PoliticalParty.where.not(community_id: nil).index_by(&:community_id)
-            rows = Roster.party_memberships(parties.keys).where(member_id: @memberships.map(&:member_id).uniq)
+            rows = Roster.party_memberships(parties.keys).recorded.where(member_id: @memberships.map(&:member_id).uniq)
             rows.map { |m| PartyHolding.new(membership: m, political_party: parties[m.joinable_id]) }
                 .group_by(&:person_id)
           end
