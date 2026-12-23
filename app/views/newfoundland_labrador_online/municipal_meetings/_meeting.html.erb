@@ -19,8 +19,8 @@
     </div>
     <p class="mb-1"><%= link_event && meeting.event ? link_to(meeting.title, better_together.event_path(meeting.event, locale: I18n.locale)) : meeting.title %><% if meeting.location.present? %> <span class="text-muted">&middot; <%= meeting.location %></span><% end %></p>
     <% if link_event && meeting.recordings.any? %>
-      <% label = meeting.recordings.all?(&:click_to_load?) ? '.index.recording' : '.index.recording_and_transcript' %>
-      <p class="small mb-1"><%= link_to t("newfoundland_labrador_online.municipal_meetings#{label}"), newfoundland_labrador_online_municipality_meeting_path(province_code(@municipality.settlement), @municipality.settlement, meeting, locale: I18n.locale), class: 'meeting-details-link' %></p>
+      <% label = meeting.recordings.all?(&:click_to_load?) ? t('newfoundland_labrador_online.municipal_meetings.index.recording') : t('newfoundland_labrador_online.municipal_meetings.index.recording_and_transcript') %>
+      <p class="small mb-1"><%= link_to label, newfoundland_labrador_online_municipality_meeting_path(province_code(@municipality.settlement), @municipality.settlement, meeting, locale: I18n.locale), class: 'meeting-details-link' %></p>
     <% end %>
     <% if !link_event && (external = meeting.recordings.find(&:click_to_load?)) %>
       <p class="small mb-1"><%= link_to t('newfoundland_labrador_online.municipal_meetings.show.watch_on_provider', provider: external.video_provider.display_name), external.watch_url, rel: 'noopener', target: '_blank', class: 'meeting-external-recording' %></p>
