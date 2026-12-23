@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe BetterTogether, '.settlement_municipal_statuses in Newfoundland and Labrador' do
+RSpec.describe 'Newfoundland and Labrador settlement vocabularies' do # rubocop:disable RSpec/DescribeClass
   include RequestSpecHelper
 
   before { configure_host_platform }
