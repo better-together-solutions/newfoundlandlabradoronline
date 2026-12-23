@@ -14,6 +14,7 @@ module NewfoundlandLabradorOnline
       @year = selected_year
       @meetings = council_meetings
       @categories = @meetings.filter_map(&:category).uniq.sort_by { |category| category.name.to_s }
+      @transcribed_ids = transcribed_recording_ids(@meetings)
     end
 
     def show
@@ -68,6 +69,11 @@ module NewfoundlandLabradorOnline
       when Integer then scope.where(starts_at: Time.find_zone!(Meetings::RecordingAttacher::ZONE).local(@year).all_year)
       else recent(scope)
       end
+    end
+
+    # Ids only: loading every transcript to label the list would read tens of megabytes.
+    def transcribed_recording_ids(meetings)
+      RecordingCaption.where(recording_id: meetings.flat_map(&:recordings).map(&:id)).pluck(:recording_id).to_set
     end
 
     # Events, their slugs and categories are preloaded so the query count stays flat as meetings are added.

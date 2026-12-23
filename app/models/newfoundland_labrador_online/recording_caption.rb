@@ -5,8 +5,8 @@ module NewfoundlandLabradorOnline
   class RecordingCaption < BetterTogether::ApplicationRecord
     self.table_name = 'recording_captions'
 
-    SOURCES = %w[youtube_auto youtube_manual].freeze
-    AUTOMATIC = %w[youtube_auto].freeze
+    SOURCES = %w[youtube_auto youtube_manual escribe_auto].freeze
+    AUTOMATIC = %w[youtube_auto escribe_auto].freeze
 
     belongs_to :recording, class_name: 'NewfoundlandLabradorOnline::MeetingRecording', inverse_of: :captions
 
