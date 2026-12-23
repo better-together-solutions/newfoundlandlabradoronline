@@ -12,10 +12,11 @@ module NewfoundlandLabradorOnline
 
       module_function
 
-      def parse(text)
+      # rolling: false keeps every line, for captions that do not repeat the one before (a second "Aye." counts).
+      def parse(text, rolling: true)
         previous = []
         blocks(text).filter_map do |start_ms, end_ms, lines|
-          fresh = lines - previous
+          fresh = rolling ? lines - previous : lines
           previous = lines if lines.any?
           next if fresh.empty?
 

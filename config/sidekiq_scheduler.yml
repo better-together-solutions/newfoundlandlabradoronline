@@ -4,3 +4,8 @@
   class: "NewfoundlandLabradorOnline::Meetings::RefreshJob"
   queue: "maintenance"
   description: "Re-read council meeting calendars so new, moved and passed meetings stay current"
+"newfoundland_labrador_online:meetings:captions_daily":
+  cron: "0 10 * * *" # daily, after the calendar refresh has linked new videos
+  class: "NewfoundlandLabradorOnline::Meetings::CaptionsJob"
+  queue: "maintenance"
+  description: "Fetch eScribe captions for recent council meeting videos"
