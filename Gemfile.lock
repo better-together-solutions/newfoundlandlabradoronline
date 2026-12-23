@@ -1,7 +1,7 @@
 GIT
   remote: https://github.com/better-together-org/community-engine-rails.git
-  revision: f2e83f81207d4839be81b614153be07a960229a8
-  ref: f2e83f81207d4839be81b614153be07a960229a8
+  revision: 54aaa22973e149f60e1d0d7d910fd93e22d7e3b8
+  ref: 54aaa22973e149f60e1d0d7d910fd93e22d7e3b8
   specs:
     better_together (0.11.0)
       active_storage_svg_sanitizer
@@ -15,7 +15,7 @@ GIT
       devise-i18n
       devise-jwt
       devise_zxcvbn
-      doorkeeper (>= 5.7, < 6.0)
+      doorkeeper (>= 5.9.9, < 6.0)
       fast-mcp (>= 1.6.0)
       font-awesome-sass (~> 6.5)
       friendly_id (>= 5.2, < 5.6)
@@ -35,7 +35,7 @@ GIT
       mobility-actiontext (~> 1.1)
       noticed
       octokit
-      omniauth (>= 2.2.0)
+      omniauth (>= 2.4.3)
       omniauth-facebook (~> 11.0)
       omniauth-github (~> 2.0.0)
       omniauth-google-oauth2 (~> 1.2)
@@ -48,7 +48,7 @@ GIT
       pundit-resources
       rack-attack
       rack-cors (>= 1.1.1, < 3.1.0)
-      rack-mini-profiler
+      rack-mini-profiler (>= 5.0.2)
       rails (>= 7.2, < 8.2)
       redcarpet (~> 3.6)
       reform-rails (>= 0.2, < 0.4)

@@ -44,7 +44,7 @@ module NewfoundlandLabradorOnline
 
       def self.mayors_by_council(councils)
         memberships = BetterTogether::PersonCommunityMembership
-                      .where(joinable_id: councils.map(&:id)).held_on(Time.current)
+                      .where(joinable_id: councils.map(&:id)).current
                       .joins(:role).where(better_together_roles: { identifier: 'legislature_head' })
                       .includes(:role, :mandate, member: Roster::PERSON_PRELOAD).to_a
         memberships.to_h do |m|
@@ -119,7 +119,7 @@ module NewfoundlandLabradorOnline
 
       def current_memberships
         BetterTogether::PersonCommunityMembership
-          .where(joinable_id: council.id).held_on(Time.current)
+          .where(joinable_id: council.id).current
           .includes(:role, :mandate, member: Roster::PERSON_PRELOAD).to_a
       end
 

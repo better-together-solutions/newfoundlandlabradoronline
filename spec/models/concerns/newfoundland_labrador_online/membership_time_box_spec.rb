@@ -12,6 +12,7 @@ RSpec.describe NewfoundlandLabradorOnline::MembershipTimeBox do
   let(:community) { civic_community }
   let(:role) { civic_role }
   let(:t0) { Time.zone.local(2020, 1, 1) }
+  let(:memberships) { BetterTogether::PersonCommunityMembership }
 
   it 'leaves undated memberships open ended and active', :aggregate_failures do
     membership = join(person, community)
@@ -71,6 +72,40 @@ RSpec.describe NewfoundlandLabradorOnline::MembershipTimeBox do
     expect(scope).not_to include(ended, future)
     expect(BetterTogether::PersonCommunityMembership.former).to include(ended)
     expect(BetterTogether::PersonCommunityMembership.upcoming).to include(future)
+  end
+
+  describe 'status' do
+    %w[pending suspended].each do |status|
+      it "never counts a #{status} membership as active or held", :aggregate_failures do
+        membership = join(person, community, status:, starts_at: t0)
+
+        expect(membership.current?).to be(false)
+        expect(memberships.active).not_to include(membership)
+        expect(memberships.current).not_to include(membership)
+        expect(memberships.held_on(Time.current)).not_to include(membership)
+      end
+    end
+
+    it 'keeps an ended term on its past dates only', :aggregate_failures do
+      membership = join(person, community, status: 'ended', starts_at: t0, ends_at: t0 + 2.years)
+
+      expect(memberships.active).not_to include(membership)
+      expect(memberships.held_on(t0 + 1.year)).to include(membership)
+      expect(memberships.held_on(t0 + 3.years)).not_to include(membership)
+      expect(memberships.former).to include(membership)
+    end
+
+    it 'leaves out an ended row with no end date' do
+      membership = join(person, community, status: 'ended')
+
+      expect(memberships.held_on(Time.current)).not_to include(membership)
+    end
+
+    it 'allows the role again after it was ended' do
+      join(person, community, status: 'ended', starts_at: t0, ends_at: t0 + 2.years)
+
+      expect(join(person, community, starts_at: t0 + 1.year)).to be_persisted
+    end
   end
 
   it 'stores instants in UTC and converts calendar dates in the current zone', :aggregate_failures do
