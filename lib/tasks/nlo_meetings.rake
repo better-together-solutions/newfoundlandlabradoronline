@@ -28,3 +28,14 @@ namespace :nlo do
     end
   end
 end
+
+namespace :nlo do
+  namespace :meetings do
+    desc 'Link recordings from video links already stored on meetings (SOURCE=stjohns); dry run unless APPLY=1'
+    task link_recordings: :environment do
+      apply = ENV['APPLY'] == '1'
+      count = NewfoundlandLabradorOnline::Meetings::RecordingSync.link_stored(source: ENV.fetch('SOURCE'), apply:)
+      puts "#{apply ? 'Applied' : 'Dry run'}: meetings_with_video=#{count}"
+    end
+  end
+end

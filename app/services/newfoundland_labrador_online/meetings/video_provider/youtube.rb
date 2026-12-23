@@ -13,6 +13,9 @@ module NewfoundlandLabradorOnline
         module_function
 
         def key = 'youtube'
+        def display_name = 'YouTube'
+        def click_to_load? = false
+        def reports_live_status? = true
         def frame_origin = 'https://www.youtube-nocookie.com'
         def watch_url(ref) = "https://www.youtube.com/watch?v=#{ref}"
         def embed_url(ref) = "#{frame_origin}/embed/#{ref}"

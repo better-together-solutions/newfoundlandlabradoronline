@@ -216,6 +216,7 @@ es:
         none: Todavía no se han registrado reuniones del concejo.
         opens_new_tab: "(se abre en una pestaña nueva)"
         recent: Últimos 12 meses y próximas
+        recording: Grabación
         recording_and_transcript: Grabación y transcripción
         source: Las órdenes del día, los paquetes y las actas las publica el municipio
           en su portal eScribe y se abren allí.
@@ -227,6 +228,9 @@ es:
           errores, sobre todo en nombres y mociones. El acta es el registro oficial.
         documents: Orden del día y actas
         download: Descargar la transcripción (texto)
+        load_notice: Al reproducirlo se carga el reproductor de %{provider}, que puede
+          registrar su visita.
+        load_video: Cargar el video de %{provider}
         no_documents: No se han publicado documentos para esta reunión.
         no_recording: No se ha publicado ninguna grabación de esta reunión.
         recording: Grabación
@@ -235,7 +239,7 @@ es:
         transcript_summary: 'Mostrar la transcripción (subtítulos, idioma: %{language})'
         video_title: 'Grabación de la reunión del consejo: %{title}'
         watch_live: Ver en directo
-        watch_on_provider: Ver en YouTube (se abre en una pestaña nueva)
+        watch_on_provider: Ver en %{provider} (se abre en una pestaña nueva)
     municipalities:
       card:
         link: Concejo, cargos electos y elecciones
