@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Newfoundland and Labrador settlement vocabularies' do
+RSpec.describe BetterTogether, '.settlement_municipal_statuses in Newfoundland and Labrador' do
   include RequestSpecHelper
 
   before { configure_host_platform }
