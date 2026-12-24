@@ -6,7 +6,7 @@ with samples for `nl-ped-corner-brook` in `tmp/district-covers/`.
 ## Problem
 
 Area-based districts (provincial electoral districts, later federal ridings, regions) show CE's default
-cover and card image. Each one has a boundary polygon in `RegionVersion#boundary`, so we can draw a
+cover and card image. Each one has a boundary polygon in `PlaceVersion#boundary`, so we can draw a
 real, recognisable image of the area.
 
 ## What already exists
@@ -57,7 +57,7 @@ real, recognisable image of the area.
 Service `NewfoundlandLabradorOnline::Geography::DistrictCoverRenderer` (ruby, mini_magick or vips is already in
 the CE image stack; confirm which) with a small tile fetcher:
 
-1. Input: `RegionVersion` (current), style (`:leaflet`, `:muted`), size (`:cover` 1600x900, `:card` 800x450).
+1. Input: `PlaceVersion` (current), style (`:leaflet`, `:muted`), size (`:cover` 1600x900, `:card` 800x450).
 2. Boundary: GeoJSON via PostGIS, simplified to about 0.0002 deg for drawing (the page overlay uses 0.002).
 3. Tile fetch: `TileCache` backed by `Rails.root/storage/tile-cache` (persistent volume, not tmp), key z/x/y, TTL 7
    days minimum, User-Agent `NLO-district-covers/1 (+https://newfoundlandlabrador.online; contact address)`,
@@ -68,7 +68,7 @@ the CE image stack; confirm which) with a small tile fetcher:
    embedded (rule: covers must also be embedded). Card image reuses the same cover attachment resized by variants,
    or a separate `card_image` if CE exposes one. Never overwrite an editor-uploaded cover: record `generated: true`
    in blob metadata and skip districts whose cover is not generated.
-6. Regeneration: a job `DistrictCoverJob` enqueued from `RegionVersion` after_commit when `boundary` changes or a
+6. Regeneration: a job `DistrictCoverJob` enqueued from `PlaceVersion` after_commit when `boundary` changes or a
    new current version is set. Store the boundary checksum (`ST_MD5` or hash of the GeoJSON) in blob metadata and
    skip when unchanged. Party colour changes do not regenerate (the leaflet variant uses a neutral blue, or colour
    is opt-in).

@@ -7,7 +7,7 @@ RSpec.describe NewfoundlandLabradorOnline::Geography::ProvincialDistrictLoader d
 
   let(:path) { Rails.root.join('spec/fixtures/nl_regions/two_districts.geojson') }
   let(:district) { NewfoundlandLabradorOnline::ProvincialElectoralDistrict }
-  let(:versions) { NewfoundlandLabradorOnline::RegionVersion }
+  let(:versions) { BetterTogether::Geography::PlaceVersion }
   let(:corner_brook) { district.find_by!(identifier: 'nl-ped-corner-brook').reload }
 
   before { configure_host_platform }
@@ -30,7 +30,7 @@ RSpec.describe NewfoundlandLabradorOnline::Geography::ProvincialDistrictLoader d
     it 'places a point in the district that contains it' do
       containing = versions.where('ST_Covers(boundary, ST_SetSRID(ST_Point(?, ?), 4326)::geography)', -57.95, 48.95)
 
-      expect(containing.map { |v| v.region.name }).to eq(['Corner Brook'])
+      expect(containing.map { |v| v.place.name }).to eq(['Corner Brook'])
     end
   end
 

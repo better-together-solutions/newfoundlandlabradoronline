@@ -8,7 +8,7 @@
 # Diagram file name => the models drawn in it.
 DIAGRAMS = {
   'nlo_regions_schema_erd' => %w[BetterTogether::Geography::State BetterTogether::Geography::Region
-                                 NewfoundlandLabradorOnline::RegionVersion
+                                 BetterTogether::Geography::PlaceVersion
                                  NewfoundlandLabradorOnline::RegionIdentifier],
   'nlo_settlements_schema_erd' => %w[BetterTogether::Geography::State BetterTogether::Geography::Settlement
                                      BetterTogether::Geography::SettlementStatus

@@ -9,7 +9,7 @@ flowchart TD
   F -->|Yes| H{"Source checksum changed?"}
   H -->|No| I["Unchanged"]
   H -->|Yes| J["Update the version for the same valid_from"]
-  G --> K["Write RegionVersion with boundary, authority, licence, checksum"]
+  G --> K["Write PlaceVersion with boundary, authority, licence, checksum"]
   J --> K
   K --> L["Refresh Space boundary cache and representative point"]
   L --> M["HierarchyResolutionJob places points inside the district"]

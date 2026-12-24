@@ -53,7 +53,7 @@ module NewfoundlandLabradorOnline
       version = district&.current_version
       return unless version
 
-      NewfoundlandLabradorOnline::RegionVersion.where(id: version.id).where.not(boundary: nil)
+      BetterTogether::Geography::PlaceVersion.where(id: version.id).where.not(boundary: nil)
     end
   end
 end

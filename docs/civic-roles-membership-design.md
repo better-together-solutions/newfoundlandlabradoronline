@@ -182,7 +182,7 @@ still consult values:
 
 `InstrumentVersion` (`instrument_versions`): `instrument_id`, `version_label`, `adopted_on`, `in_force_from`,
 `in_force_to`, `supersedes_id`, text or attachment, `change_summary`. Amendments are new versions, so the rule in force on
-a date can always be found, the same approach as `RegionVersion`.
+a date can always be found, the same approach as CE's `Geography::PlaceVersion`.
 
 `GoverningRule` (`governing_rules`), a structured value with its clause:
 

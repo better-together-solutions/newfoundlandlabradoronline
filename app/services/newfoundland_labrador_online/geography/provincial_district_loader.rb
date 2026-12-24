@@ -79,8 +79,8 @@ module NewfoundlandLabradorOnline
         sql = BetterTogether::Geography::Space.sanitize_sql_array(
           ['UPDATE better_together_geography_spaces SET boundary = v.boundary, ' \
            'latitude = ST_Y(v.point), longitude = ST_X(v.point) ' \
-           'FROM (SELECT boundary, ST_PointOnSurface(boundary::geometry) AS point ' \
-           'FROM region_versions WHERE id = ?) v WHERE better_together_geography_spaces.id = ?',
+           'FROM (SELECT boundary, ST_PointOnSurface(boundary::geometry) AS point FROM ' \
+           'better_together_geography_place_versions WHERE id = ?) v WHERE better_together_geography_spaces.id = ?',
            version.id, space.id]
         )
         BetterTogether::Geography::Space.connection.execute(sql)

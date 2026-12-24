@@ -10,7 +10,7 @@ flowchart LR
   subgraph Models["Models"]
     M0["Province.state_for(:province) (Geography::State, CA-NL)"]
     M1["ProvincialElectoralDistrict (STI of Geography::Region, state_id)"]
-    M2["RegionVersion (name, boundary, valid range, source)"]
+    M2["PlaceVersion (name, boundary, valid range, source)"]
     M3["RegionIdentifier (scheme, value)"]
     M4["DistrictMap (outline, viewport, no pins)"]
   end
