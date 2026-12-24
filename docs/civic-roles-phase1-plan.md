@@ -47,8 +47,8 @@ No migration for the subtypes: they use the existing `communities.type` column.
 
 - `NewfoundlandLabradorOnline::MembershipTimeBox`, prepended on `PersonCommunityMembership`: scopes `held_on(date)`,
   `current`, `former`; `.active` also requires a current holding; validation rejecting overlapping holdings of one role
-  for a person and community; a job scheduled at `ends_at` that expires the member's permission cache;
-  `skip_notifications` flag that no-ops the four notify callbacks and the destroy cleanup.
+  for a person and community. CE now expires the permission cache at a term's start and end and honours
+  `skip_notifications` itself.
 - `MembershipMandate` and `CommunitySeat` (`kind`: `at_large`, `representing`, `officer`, `ex_officio`; a representing
   seat requires `represents_community`). The prepended concern gives the membership `has_one :mandate`.
 - `CommunityAssociation` with a code registry `CommunityAssociationRegistry` defining each relation (kind, symmetric,

@@ -43,7 +43,7 @@ RSpec.describe NewfoundlandLabradorOnline::MembershipTimeBox do
     wrong = BetterTogether::PersonCommunityMembership.new(member: person, joinable: legislature, role: leader,
                                                           status: 'active')
     expect(wrong).not_to be_valid
-    expect(wrong.errors[:role_id]).to be_present
+    expect(wrong.errors[:role]).to be_present
     expect(BetterTogether::PersonCommunityMembership.new(member: person, joinable: community, role: leader,
                                                          status: 'active')).not_to be_valid
   end
@@ -154,7 +154,7 @@ RSpec.describe NewfoundlandLabradorOnline::MembershipTimeBox do
 
     it 'schedules a cache expiry at the end of a future window' do
       expect { join(person, community, starts_at: Time.current, ends_at: 1.week.from_now) }
-        .to have_enqueued_job(NewfoundlandLabradorOnline::ExpireMemberPermissionCacheJob).with(person.id)
+        .to have_enqueued_job(BetterTogether::ExpireMemberPermissionCacheJob).with(person.id)
     end
   end
 

@@ -24,11 +24,6 @@ module NewfoundlandLabradorOnline
       has_one :mandate, class_name: 'NewfoundlandLabradorOnline::MembershipMandate', foreign_key: :membership_id,
                         inverse_of: :membership, dependent: :destroy, validate: true,
                         autosave: true
-      # CE scopes the role to the community resource type; subtype roles carry the subtype name instead.
-      belongs_to :role, -> { where(resource_type: BetterTogether::Resourceful.allowed_resource_classes) },
-                 optional: true
-      validate :role_fits_community
-
       # Terms that happened or are happening: active, or ended with the end date on record.
       scope :recorded, lambda {
         t = arel_table
@@ -38,17 +33,10 @@ module NewfoundlandLabradorOnline
       scope :upcoming, -> { where(status: 'active').where(arel_table[:starts_at].gt(Time.current)) }
 
       validate :community_associations_allow_membership, on: :create
-      after_commit :schedule_window_cache_expiry, :end_dependent_memberships
+      after_commit :end_dependent_memberships
     end
 
     private
-
-    def role_fits_community
-      return if role.nil? || joinable.nil? || role.resource_type == 'BetterTogether::Community'
-      return if role.resource_type == joinable.class.name
-
-      errors.add(:role_id, :invalid, message: 'is not available for this type of community')
-    end
 
     def community_associations_allow_membership
       return if skip_eligibility || !joinable.respond_to?(:eligibility_for) || member.nil?
@@ -64,14 +52,6 @@ module NewfoundlandLabradorOnline
 
       joinable.respond_to?(:invitations) &&
         joinable.invitations.where(invitee: member, status: %w[pending accepted]).exists?
-    end
-
-    def schedule_window_cache_expiry
-      return unless saved_change_to_starts_at? || saved_change_to_ends_at?
-
-      [starts_at, ends_at].compact.select(&:future?).each do |time|
-        NewfoundlandLabradorOnline::ExpireMemberPermissionCacheJob.set(wait_until: time).perform_later(member_id)
-      end
     end
 
     # Ending a membership ends dependent memberships in communities that cascade from it.
@@ -91,26 +71,6 @@ module NewfoundlandLabradorOnline
 
     def remaining_in_source?
       self.class.where(member_id:, joinable_id:).where.not(id:).in_window(ends_at).exists?
-    end
-
-    def notify_member_of_creation_if_active
-      super unless skip_notifications
-    end
-
-    def notify_member_of_activation
-      super unless skip_notifications
-    end
-
-    def notify_member_of_role_update
-      super unless skip_notifications
-    end
-
-    def notify_member_of_removal
-      super unless skip_notifications
-    end
-
-    def schedule_notification_cleanup
-      super unless skip_notifications
     end
   end
 end
