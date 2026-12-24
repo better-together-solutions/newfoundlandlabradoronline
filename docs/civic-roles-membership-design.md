@@ -299,8 +299,8 @@ Same shape as other `/e` kinds, plus the new bodies:
 - Roles and permissions that only make sense for one Community subtype carry that subtype's class name as their
   `resource_type` (for example `NewfoundlandLabradorOnline::PartyCommunity`), so CE's pickers, which match the type
   exactly, never offer them for ordinary communities. Including `BetterTogether::CommunitySubtype` registers each subtype in CE's resource type registry for
-  Role and ResourcePermission, `MembershipTimeBox` re-scopes the membership role and rejects a role that does not fit the
-  community (generic community roles stay valid everywhere, so `default_member_role` is unchanged). Any new scoped role or
+  Role and ResourcePermission, and CE's membership accepts that role only on that subtype
+  (generic community roles stay valid everywhere, so `default_member_role` is unchanged). Any new scoped role or
   permission follows the same rule.
 - Platform privacy ceiling on each new Community; verify on production.
 - Active status and the permission cache must stop counting a holding that ends, without a midnight write.

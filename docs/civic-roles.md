@@ -18,7 +18,7 @@ membership = BetterTogether::PersonCommunityMembership.create!(
 - Scopes: `held_on(time)`, `current`, `former`, `upcoming`, `overlapping(from, to)`. `.active` means status active and current.
 - The same role can recur in successive terms; overlapping holdings of one role are rejected.
 - Dates are calendar dates at local midnight in `America/St_Johns` (`local_midnight`).
-- A job expires the member's permission cache when a future window starts or ends.
+- CE expires the member's permission cache when a future window starts or ends.
 - Imports: set `skip_notifications = true` to stay quiet and `skip_eligibility = true` to bypass association checks.
 - Ending a membership ends dependent memberships in communities linked by an association with `cascade_end`.
 
