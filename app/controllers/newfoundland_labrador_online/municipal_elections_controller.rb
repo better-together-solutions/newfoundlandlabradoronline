@@ -4,6 +4,7 @@ module NewfoundlandLabradorOnline
   # One municipal general election: every contest for a council on one date.
   class MunicipalElectionsController < ApplicationController
     include NewfoundlandLabradorOnline::ProvinceScoped
+    include NewfoundlandLabradorOnline::SlugLookup
 
     helper NewfoundlandLabradorOnline::MunicipalitiesHelper
     helper NewfoundlandLabradorOnline::PartiesHelper
@@ -23,7 +24,7 @@ module NewfoundlandLabradorOnline
     private
 
     def find_municipality
-      settlement = BetterTogether::Geography::Settlement.friendly.find(params[:settlement])
+      settlement = find_by_slug!(BetterTogether::Geography::Settlement.all, params[:settlement])
       municipality = NewfoundlandLabradorOnline::Civic::Municipality.for(settlement)
       raise ActiveRecord::RecordNotFound unless municipality && settlement.state_id == @province.id
 

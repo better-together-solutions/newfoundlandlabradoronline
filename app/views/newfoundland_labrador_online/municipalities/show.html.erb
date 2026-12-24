@@ -10,7 +10,7 @@
   <p class="text-muted" id="municipality-kind">
     <span id="municipality-status"><%= status ? t("newfoundland_labrador_online.municipalities.statuses.#{status.municipal_status}") : t('.status_unknown') %></span>
     &middot; <span id="municipality-province"><%= link_to settlement.state.name, state_page_path(settlement.state) %></span>
-    &middot; <%= link_to t('.settlement_page'), geography_settlement_path(settlement, locale: I18n.locale), id: 'municipality-settlement-link' %>
+    &middot; <%= link_to t('.settlement_page'), better_together.geography_settlement_path(settlement, locale: I18n.locale), id: 'municipality-settlement-link' %>
   </p>
 
   <%= render 'newfoundland_labrador_online/municipalities/tabs', settlement: settlement, active: :overview %>

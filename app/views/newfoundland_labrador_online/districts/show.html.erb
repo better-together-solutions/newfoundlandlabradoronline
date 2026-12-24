@@ -67,7 +67,7 @@
           <% if @settlements.any? %>
             <ul class="mb-0">
               <% @settlements.each do |settlement| %>
-                <li><%= link_to settlement.name, geography_settlement_path(settlement, locale: I18n.locale) %></li>
+                <li><%= link_to settlement.name, better_together.geography_settlement_path(settlement, locale: I18n.locale) %></li>
               <% end %>
             </ul>
           <% else %>
