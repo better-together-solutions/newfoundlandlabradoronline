@@ -143,7 +143,7 @@ Settlement pages show current conditions and a Weather tab (forecast and 14 day 
 weather feature, using Environment and Climate Change Canada data. This app only configures it:
 
 - `config/weather/sources.yml` lists the source and the settlements it covers (Corner Brook, St. John's).
-- `bin/rails nlo:weather:load_locations` creates them (dry run; set `APPLY=1` to write). Creating a location queues
+- `bin/rails better_together:weather:load` creates them (dry run; set `APPLY=1` to write). Creating a location queues
   its first refresh and history backfill, so the `weather` Sidekiq queue must be running.
 - `_about_extra` renders the condensed current conditions card above the live image card.
 - Set `WEATHER_CONTACT` (used in the request User-Agent) on the production app before enabling locations.
