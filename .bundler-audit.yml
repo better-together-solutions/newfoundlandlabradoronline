@@ -1,0 +1,6 @@
+---
+ignore:
+  # css_parser slow parsing, no patched release (3.6.0 affected, checked 2026-12-23). Accepted because rich text is
+  # stripped of style attributes before mail is inlined (spec/initializers/rich_text_mail_styles_spec.rb).
+  # Remove once a fixed css_parser is released; review by 2027-01-23.
+  - GHSA-6ggc-xqfj-9wpf
