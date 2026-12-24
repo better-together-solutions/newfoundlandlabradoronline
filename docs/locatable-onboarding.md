@@ -22,7 +22,7 @@ Two layers decide where a record "is":
 | Interface | How |
 |---|---|
 | Forms | the shared picker partial CE's `better_together/locations/_picker` (settlement, region, address, building, free text, inline new address) |
-| API | writable and readable attribute `settlement_identifier` on the model's JSON:API resource (blank or null clears; an unknown identifier is a validation error and nothing is created) |
+| API | writable and readable attribute `settlement_identifier` on the model's JSON:API resource (blank or null clears a settlement location; an unknown identifier is a validation error and nothing is created). CE provides it, with `address_data`, on events and communities |
 | Console and code | `record.settlement_identifier = 'corner-brook'`, `record.location`, `record.effective_location`, `Model.located_in(place)` |
 
 The nested `location_attributes` (what the picker posts) is permitted through the model's `extra_permitted_attributes`.
@@ -32,7 +32,7 @@ The nested `location_attributes` (what the picker posts) is permitted through th
 1. Add the model to `ONBOARDED` in `app/models/concerns/newfoundland_labrador_online/locatable_models.rb`. Use `{ concern: :locatable }` for a model with no location yet (it gets the `has_one :location`, nested attributes and the interface), or `{ concern: :interface }` when CE already gives it `Geography::Locatable::One` (events: interface only). Add `inherit: :association` to take a parent's location when it has none.
 2. Run the shared examples against it: in `spec/models/concerns/newfoundland_labrador_online/locatable_spec.rb` add a `describe` that defines `record` (a saved record without a location) and `it_behaves_like 'a locatable record'` (`spec/support/locatable_record_examples.rb`). The registry, resource and interface are then covered automatically (the resource spec iterates the registry).
 3. Put the picker in the model's form: `<%= render 'better_together/locations/picker', form: form, record: record %>`. If the form has no hook, make a host copy of the CE form with a version header (posts do this) or use the existing `_extra_form_*` partial hooks (communities do this).
-4. Nothing else for the API: `wire!` prepends `LocatableResource` onto the model's resource through `config/initializers/better_together_resources.rb`.
+4. Nothing else for the API: `wire!` prepends `LocatableResource` (which adds only what CE's resource lacks) onto the model's resource through `config/initializers/better_together_resources.rb`.
 
 Pending, not yet onboarded (listed in `PENDING`, covered by a registry spec so they are not forgotten): `BetterTogether::Joatu::Offer` and `BetterTogether::Joatu::Request`.
 
@@ -58,5 +58,5 @@ Pending, not yet onboarded (listed in `PENDING`, covered by a registry spec so t
 ## CE backport notes
 
 - Reassess `Locatable::One` including `Mappable` (one `Map` row per located record). Locatable items should be includable on a map as map items without each owning a map record; the host concern deliberately uses a plain `has_one` until that design is settled.
-- `settlement_identifier` is still host-side. Replace the commented posts pane of the settlement page; let `posts/index` take an embedded and filter-path mode.
+- `settlement_identifier` and `address_data` are CE's (`Geography::Locatable::AddressData`). Replace the commented posts pane of the settlement page; let `posts/index` take an embedded and filter-path mode.
 - Index migration above.
