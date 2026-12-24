@@ -34,9 +34,10 @@ OpenStreetMap (ODbL)") shown in Leaflet's attribution control only. Electoral di
 Commission (OGL-NL)", from the `nl_electoral_boundaries` map layer; the full authority and licence are on the district
 page.
 
-- `Geography::BoundaryCredit` builds the credit: districts from the region version (authority, source URL, licence),
-  settlements from the space's `metadata['boundary_source']` (`osm_type` and `osm_id`). With no recorded source nothing
-  is credited, so a missing credit means the provenance is missing.
+- `Geography::BoundaryCredit` builds the credit. Settlements use Community Engine's `BoundaryCredit.for_space`, from the
+  space's `metadata['boundary_source']` (`osm_type` and `osm_id`); the NLO subclass adds districts (region version:
+  authority, source URL, licence) and wards. With no recorded source nothing is credited, so a missing credit means
+  the provenance is missing.
 - Backfill for a boundary stored before provenance was recorded: `bin/rails nlo:regions:backfill_boundary_provenance
   SETTLEMENT=<identifier> OSM_TYPE=relation OSM_ID=<id>` (dry run; add `APPLY=1` to write). It only fills a boundary
   with no recorded OSM source and only from the object you name. Run it on staging data first; on production it is a

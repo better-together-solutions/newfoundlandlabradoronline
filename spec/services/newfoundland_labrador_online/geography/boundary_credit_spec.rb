@@ -44,27 +44,13 @@ RSpec.describe NewfoundlandLabradorOnline::Geography::BoundaryCredit do
     end
   end
 
+  # The cases are Community Engine's to test; this guards the inheritance the settlement map relies on.
   describe '.for_space' do
-    it 'credits OpenStreetMap under the ODbL, linked to the source object', :aggregate_failures do
-      credit = described_class.for_space(space_with({ 'provider' => 'nominatim', 'osm_type' => 'relation',
-                                                      'osm_id' => 1_234 }))
+    it 'keeps the OpenStreetMap credit from Community Engine' do
+      credit = described_class.for_space(space_with({ 'osm_type' => 'relation', 'osm_id' => 1_234 }))
 
-      expect(credit.attribution).to eq('Boundary: OpenStreetMap')
-      expect(credit.attribution_url).to eq('https://www.openstreetmap.org/relation/1234')
-      expect(credit.label).to eq('Boundary: OpenStreetMap (ODbL)')
-    end
-
-    it 'credits nothing when the source is unknown, missing or has no polygon', :aggregate_failures do
-      expect(described_class.for_space(space_with(nil))).to be_nil
-      expect(described_class.for_space(space_with({ 'provider' => 'nominatim', 'status' => 'no_polygon' }))).to be_nil
-      unbounded = space_with({ 'osm_type' => 'relation', 'osm_id' => 5 }, boundary: nil)
-      expect(described_class.for_space(unbounded)).to be_nil
-    end
-
-    it 'does not build a link from an unexpected osm type or id', :aggregate_failures do
-      expect(described_class.for_space(space_with({ 'osm_type' => 'javascript:', 'osm_id' => 5 }))).to be_nil
-      credit = described_class.for_space(space_with({ 'osm_type' => 'way', 'osm_id' => 'abc' }))
-      expect(credit.attribution_url).to eq('https://www.openstreetmap.org/copyright')
+      expect(credit.to_h).to eq(attribution: 'Boundary: OpenStreetMap (ODbL)',
+                                attribution_url: 'https://www.openstreetmap.org/relation/1234')
     end
   end
 end
