@@ -4,6 +4,7 @@ module NewfoundlandLabradorOnline
   # The council's meetings for one municipality: a timeline with a filter per kind of meeting.
   class MunicipalMeetingsController < ApplicationController
     include NewfoundlandLabradorOnline::ProvinceScoped
+    include NewfoundlandLabradorOnline::SlugLookup
 
     helper NewfoundlandLabradorOnline::MunicipalitiesHelper
 
@@ -35,7 +36,7 @@ module NewfoundlandLabradorOnline
     private
 
     def load_municipality
-      settlement = BetterTogether::Geography::Settlement.friendly.find(params[:id])
+      settlement = find_by_slug!(BetterTogether::Geography::Settlement.all, params[:id])
       @municipality = NewfoundlandLabradorOnline::Civic::Municipality.for(settlement)
       raise ActiveRecord::RecordNotFound unless @municipality && settlement.state_id == @province.id
 

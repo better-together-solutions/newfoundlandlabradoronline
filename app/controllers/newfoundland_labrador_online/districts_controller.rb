@@ -5,6 +5,7 @@ module NewfoundlandLabradorOnline
   # current boundary, history of names and boundaries, external identifiers and the settlements inside.
   class DistrictsController < ApplicationController
     include NewfoundlandLabradorOnline::ProvinceScoped
+    include NewfoundlandLabradorOnline::SlugLookup
 
     helper NewfoundlandLabradorOnline::DistrictsHelper
     helper NewfoundlandLabradorOnline::PartiesHelper
@@ -21,7 +22,7 @@ module NewfoundlandLabradorOnline
     end
 
     def show
-      @district = province_districts.includes(:state).friendly.find(params[:id])
+      @district = find_by_slug!(province_districts.includes(:state), params[:id])
       authorize @district
       @versions = @district.versions.without_boundary.chronological
       @identifiers = @district.identifiers.order(:scheme)

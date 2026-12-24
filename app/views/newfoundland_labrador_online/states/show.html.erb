@@ -50,7 +50,7 @@
       <div class="tab-pane fade <%= 'show active' unless province %>" id="regions" role="tabpanel" aria-labelledby="regions-tab">
         <div class="row" id="state-regions">
           <% @regions.each do |region| %>
-            <%= render 'better_together/shared/card', entity: region, link_target: geography_region_path(region, locale: I18n.locale),
+            <%= render 'better_together/shared/card', entity: region, link_target: better_together.geography_region_path(region, locale: I18n.locale),
                        col_classes: 'col-12 col-md-6 col-xl-4' %>
           <% end %>
         </div>
@@ -58,7 +58,7 @@
       <div class="tab-pane fade" id="settlements" role="tabpanel" aria-labelledby="settlements-tab">
         <div class="row" id="state-settlements">
           <% @settlements.each do |settlement| %>
-            <%= render 'better_together/shared/card', entity: settlement, link_target: geography_settlement_path(settlement, locale: I18n.locale),
+            <%= render 'better_together/shared/card', entity: settlement, link_target: better_together.geography_settlement_path(settlement, locale: I18n.locale),
                        col_classes: 'col-12 col-md-6 col-xl-4' %>
           <% end %>
         </div>
@@ -67,6 +67,6 @@
   </div>
 
   <% if policy(@state).update? %>
-    <%= link_to t('.manage'), geography_state_path(@state, locale: I18n.locale), class: 'btn btn-primary mt-3' %>
+    <%= link_to t('.manage'), better_together.geography_state_path(@state, locale: I18n.locale), class: 'btn btn-primary mt-3' %>
   <% end %>
 </div>
