@@ -55,8 +55,10 @@ module NewfoundlandLabradorOnline
 
     # Versions without their boundaries, so popups can read dates and area without loading full-resolution geometry.
     def preload_versions(districts)
-      by_region = NewfoundlandLabradorOnline::RegionVersion.without_boundary.where(region_id: districts.map(&:id))
-                                                           .group_by(&:region_id)
+      by_region = BetterTogether::Geography::PlaceVersion.without_boundary
+                                                         .where(place_type: 'BetterTogether::Geography::Region',
+                                                                place_id: districts.map(&:id))
+                                                         .group_by(&:place_id)
       districts.each { |district| district.association(:versions).target = by_region.fetch(district.id, []) }
     end
 
@@ -85,7 +87,7 @@ module NewfoundlandLabradorOnline
 
       point = 'ST_SetSRID(ST_MakePoint(better_together_geography_spaces.longitude, ' \
               'better_together_geography_spaces.latitude), 4326)::geography'
-      inside = "ST_Covers((SELECT boundary FROM region_versions WHERE id = ?), #{point})"
+      inside = "ST_Covers((SELECT boundary FROM better_together_geography_place_versions WHERE id = ?), #{point})"
       BetterTogether::Geography::Settlement.joins(:space).with_translations.order(:identifier).where(inside, version.id)
     end
   end

@@ -2,7 +2,7 @@
 
 module NewfoundlandLabradorOnline
   # A Newfoundland and Labrador provincial electoral district (one House of Assembly seat). Region STI subtype;
-  # boundaries and name changes between redistributions live in RegionVersion.
+  # boundaries and name changes between redistributions live in CE's Geography::PlaceVersion.
   class ProvincialElectoralDistrict < BetterTogether::Geography::Region
     include BetterTogether::Attachments::Images
 

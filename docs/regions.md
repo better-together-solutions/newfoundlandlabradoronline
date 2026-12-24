@@ -7,17 +7,17 @@ Host-side first cut (to be backported to Community Engine). Plan and data source
 
 ```mermaid
 erDiagram
-  REGION ||--o{ REGION_VERSION : "has (valid_from/valid_to)"
+  REGION ||--o{ PLACE_VERSION : "has (valid_from/valid_to)"
   REGION ||--o{ REGION_IDENTIFIER : "has (scheme, value)"
   REGION ||--o| GEOSPATIAL_SPACE : "cached boundary + point"
   REGION { uuid id  string type  string identifier }
-  REGION_VERSION { string name  date valid_from  date valid_to  geography boundary  string authority  string source_sha256 }
+  PLACE_VERSION { string name  date valid_from  date valid_to  geography boundary  string authority  string source_sha256 }
   REGION_IDENTIFIER { string scheme  string value }
 ```
 
 - `Region` keeps one identity across redistributions. `NewfoundlandLabradorOnline::ProvincialElectoralDistrict` is an STI
   subtype (identifier `nl-ped-<slug>`).
-- `RegionVersion` (`region_versions`) stores the name and boundary in force over a date range. `region.version_on(date)`
+- CE's `Geography::PlaceVersion` (`better_together_geography_place_versions`, shared with settlements) stores the name and boundary in force over a date range. `region.version_on(date)`
   and `region.current_version` resolve it. The region's `Space#boundary` caches the current version for placement.
 - `RegionIdentifier` (`region_identifiers`) holds external ids, unique per scheme (`nlo_ped`, `statcan_dguid`,
   `statcan_feduid`, `wikidata`, `osm_relation`, `elections_nl`).

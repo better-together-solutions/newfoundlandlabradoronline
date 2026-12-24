@@ -27,9 +27,9 @@ RSpec.describe NewfoundlandLabradorOnline::Geography::BoundaryCredit do
 
   describe '.for_version' do
     let(:version) do
-      NewfoundlandLabradorOnline::RegionVersion.new(authority: 'Electoral Boundaries Commission',
-                                                    source_url: 'https://example.test/361',
-                                                    license: 'Open Government Licence')
+      BetterTogether::Geography::PlaceVersion.new(authority: 'Electoral Boundaries Commission',
+                                                  source_url: 'https://example.test/361',
+                                                  license: 'Open Government Licence')
     end
 
     it 'credits a district version as one linked line' do
@@ -39,7 +39,7 @@ RSpec.describe NewfoundlandLabradorOnline::Geography::BoundaryCredit do
     end
 
     it 'credits nothing without a version or an authority' do
-      expect([described_class.for_version(nil), described_class.for_version(NewfoundlandLabradorOnline::RegionVersion.new)])
+      expect([described_class.for_version(nil), described_class.for_version(BetterTogether::Geography::PlaceVersion.new)])
         .to all(be_nil)
     end
   end

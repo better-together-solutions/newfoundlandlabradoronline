@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_172818) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_160112) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1022,6 +1022,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_172818) do
     t.index ["mappable_type", "mappable_id"], name: "index_better_together_geography_maps_on_mappable"
     t.index ["platform_id"], name: "index_better_together_geography_maps_on_platform_id"
     t.index ["privacy"], name: "by_better_together_geography_maps_privacy"
+  end
+
+  create_table "better_together_geography_place_versions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "place_id", null: false
+    t.string "name", null: false
+    t.date "valid_from", null: false
+    t.date "valid_to"
+    t.geography "boundary", limit: {srid: 4326, type: "multi_polygon", geographic: true}
+    t.string "authority", null: false
+    t.string "source_url"
+    t.string "source_sha256", limit: 64
+    t.string "license"
+    t.decimal "area_km2", precision: 12, scale: 2
+    t.string "place_type", null: false
+    t.index ["boundary"], name: "by_geography_place_version_boundary", using: :gist
+    t.index ["place_type", "place_id", "valid_from"], name: "by_geography_place_version_start", unique: true
   end
 
   create_table "better_together_geography_region_settlements", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -3395,24 +3414,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_172818) do
     t.index ["scheme", "value"], name: "index_region_identifiers_on_scheme_and_value", unique: true
   end
 
-  create_table "region_versions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.integer "lock_version", default: 0, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.uuid "region_id", null: false
-    t.string "name", null: false
-    t.date "valid_from", null: false
-    t.date "valid_to"
-    t.geography "boundary", limit: {srid: 4326, type: "multi_polygon", geographic: true}
-    t.string "authority", null: false
-    t.string "source_url"
-    t.string "source_sha256", limit: 64
-    t.string "license"
-    t.decimal "area_km2", precision: 12, scale: 2
-    t.index ["boundary"], name: "index_region_versions_on_boundary", using: :gist
-    t.index ["region_id", "valid_from"], name: "index_region_versions_on_region_and_valid_from", unique: true
-  end
-
   create_table "seat_boundaries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.integer "lock_version", default: 0, null: false
     t.uuid "community_seat_id", null: false
@@ -3795,6 +3796,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_172818) do
   add_foreign_key "political_parties", "better_together_geography_states", column: "state_id"
   add_foreign_key "recording_captions", "meeting_recordings", column: "recording_id", on_delete: :cascade
   add_foreign_key "region_identifiers", "better_together_geography_regions", column: "region_id"
-  add_foreign_key "region_versions", "better_together_geography_regions", column: "region_id"
   add_foreign_key "seat_boundaries", "community_seats"
 end

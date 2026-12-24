@@ -17,7 +17,7 @@ Rendering needs `mmdc` (mermaid-cli) or `npx`. CI (`.github/workflows/diagrams.y
 
 | Source | Kind | Shows |
 |---|---|---|
-| `nlo_regions_schema_erd.mmd` | generated (`scripts/export_diagrams.rb`) | `region_versions` and `region_identifiers` beside `better_together_geography_regions` |
+| `nlo_regions_schema_erd.mmd` | generated (`scripts/export_diagrams.rb`) | `better_together_geography_place_versions` and `region_identifiers` beside `better_together_geography_regions` |
 | `nlo_district_page_layers.mmd` | hand-written | request, controller, policy, models, map and PostGIS layers of the district page |
 | `nlo_district_load_flow.mmd` | hand-written | source dataset to loader to versioned boundary |
 

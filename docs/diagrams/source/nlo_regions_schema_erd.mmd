@@ -26,12 +26,12 @@ erDiagram
     string type
     string privacy
   }
-  REGION_VERSIONS {
+  BETTER_TOGETHER_GEOGRAPHY_PLACE_VERSIONS {
     uuid id PK
     int lock_version
     datetime created_at
     datetime updated_at
-    uuid region_id FK
+    uuid place_id FK
     string name
     date valid_from
     date valid_to
@@ -41,6 +41,7 @@ erDiagram
     string source_sha256
     string license
     decimal area_km2
+    string place_type
   }
   REGION_IDENTIFIERS {
     uuid id PK
@@ -52,5 +53,5 @@ erDiagram
     string value
   }
   BETTER_TOGETHER_GEOGRAPHY_STATES ||--o{ BETTER_TOGETHER_GEOGRAPHY_REGIONS : "regions"
-  BETTER_TOGETHER_GEOGRAPHY_REGIONS ||--o{ REGION_VERSIONS : "versions"
+  BETTER_TOGETHER_GEOGRAPHY_REGIONS ||--o{ BETTER_TOGETHER_GEOGRAPHY_PLACE_VERSIONS : "versions"
   BETTER_TOGETHER_GEOGRAPHY_REGIONS ||--o{ REGION_IDENTIFIERS : "identifiers"
