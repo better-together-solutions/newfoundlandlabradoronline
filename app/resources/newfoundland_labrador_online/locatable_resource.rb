@@ -1,14 +1,13 @@
 # frozen_string_literal: true
 
 module NewfoundlandLabradorOnline
-  # API attribute for locatable records (see LocatableModels): `settlement_identifier` reads and sets the
-  # settlement the record is located at; null clears it. An unknown identifier is rejected, never created.
-  # `address_data` (write-only) locates the record at a street address instead (see LocationInterface#address_data).
+  # API attributes for locatable records (see LocatableModels) whose CE resource lacks them (posts):
+  # `settlement_identifier` and the write-only `address_data` (CE's Geography::Locatable::AddressData).
   module LocatableResource
     FIELDS = %i[settlement_identifier address_data].freeze
 
     def self.prepended(base)
-      base.attributes :settlement_identifier
+      base.attributes :settlement_identifier unless base._attributes.key?(:settlement_identifier)
       base.attributes :address_data unless base._attributes.key?(:address_data)
       base.singleton_class.prepend(ClassMethods)
     end
