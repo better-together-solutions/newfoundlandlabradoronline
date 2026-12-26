@@ -1,0 +1,124 @@
+# This app's own API operations (config/routes.rb).
+/api/v1/geography_regions/{id}/generated_cover:
+  put:
+    tags:
+    - Geography
+    summary: Attach a generated district map as the default cover
+    description: A cover uploaded by hand is never replaced. Needs a trusted OAuth application or a platform manager.
+    security: &id001
+    - bearer_auth: []
+    - oauth2: []
+    parameters:
+    - name: id
+      in: path
+      required: true
+      description: Provincial electoral district id
+      schema:
+        type: string
+        format: uuid
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [cover_image_data]
+            properties:
+              cover_image_data:
+                type: string
+                description: Base64 encoded image
+              cover_image_filename:
+                type: string
+    responses:
+      '200':
+        description: 'Success. `status` says what happened, such as attached or kept_custom'
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [id, status]
+              properties:
+                id:
+                  type: string
+                status:
+                  type: string
+      '401':
+        description: Not signed in
+      '403':
+        description: Not a platform manager or trusted application
+      '404':
+        description: District not found
+      '422':
+        description: cover_image_data is not a usable image
+/api/v1/meeting_recordings:
+  post:
+    tags:
+    - Meetings
+    summary: Attach a council meeting video and its captions to the matching meeting
+    description: |-
+      Platform managers, or a trusted OAuth application with a write scope, may call it. The meeting is found by
+      `source_id`, or by `date` (local to Newfoundland) and `body_key`. Sending the same video again changes nothing.
+      The body may be at most 3 MB.
+    security: *id001
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [video_id]
+            properties:
+              video_id:
+                type: string
+              source_id:
+                type: string
+              date:
+                type: string
+                format: date
+              body_key:
+                type: string
+              dry_run:
+                type: boolean
+              metadata:
+                type: object
+                description: Video details, with captions keyed by language
+    responses:
+      '200':
+        description: Nothing new to attach, or a dry run
+        content:
+          application/json:
+            schema: &result
+              type: object
+              additionalProperties: false
+              required: [status, dry_run, meeting_id, video_id]
+              properties:
+                status:
+                  type: string
+                dry_run:
+                  type: boolean
+                meeting_id:
+                  type: string
+                source_id:
+                  type: [string, 'null']
+                video_id:
+                  type: string
+                captions:
+                  type: integer
+      '201':
+        description: Attached
+        content:
+          application/json:
+            schema: *result
+      '401':
+        description: Not signed in
+      '403':
+        description: Not a platform manager or trusted application, or the token has no write scope
+      '404':
+        description: No matching meeting
+      '409':
+        description: The match is ambiguous, or the video or meeting already has another recording
+      '413':
+        description: Body larger than 3 MB
+      '422':
+        description: The request or the video details were not accepted
