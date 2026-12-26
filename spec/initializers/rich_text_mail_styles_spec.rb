@@ -2,8 +2,8 @@
 
 require 'rails_helper'
 
-# .bundler-audit.yml accepts a css_parser advisory because user-written styles never reach the mail CSS inliner.
-# If this fails, remove that exception or strip the styles again.
+# User-written styles must never reach the mail CSS inliner (css_parser has had slow-parsing advisories).
+# If this fails, strip the styles again.
 RSpec.describe 'User-written styles in rich text' do # rubocop:disable RSpec/DescribeClass
   def rendered(html)
     text = ActionText::RichText.new(body: html, name: 'description')
