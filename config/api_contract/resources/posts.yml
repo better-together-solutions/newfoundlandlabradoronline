@@ -1,0 +1,7 @@
+# Attributes this app adds to the engine's posts resource (PostResourceExtension).
+types:
+  community_id:
+    type: [string, 'null']
+  contributor_specs:
+    type: [string, array]
+    description: Set on create only, as a JSON string listing the contributors. Reads return an empty list.
