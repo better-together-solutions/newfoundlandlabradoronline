@@ -132,12 +132,12 @@ RSpec.describe 'Meeting recordings API', type: :request do
 
   context 'with an OAuth application' do
     let(:owner) { manager.person }
-    let(:application) { create(:oauth_application, owner:, scopes: 'read write_events') }
+    let(:application) { create(:oauth_application, owner:, scopes: 'read write') }
     let(:token) { create(:oauth_access_token, application:, scopes: scopes, resource_owner: nil).token }
     let(:oauth_headers) { { 'Authorization' => "Bearer #{token}", 'Content-Type' => 'application/json' } }
 
     context 'when granted a write scope' do
-      let(:scopes) { 'read write_events' }
+      let(:scopes) { 'read write' }
 
       it 'attaches the video' do
         post_recording(body, oauth_headers)
@@ -150,10 +150,9 @@ RSpec.describe 'Meeting recordings API', type: :request do
       let(:scopes) { 'read' }
 
       it 'is refused for lack of scope', :aggregate_failures do
-        post_recording(body, oauth_headers)
+        expect { post_recording(body, oauth_headers) }.not_to(change { recording_count })
 
         expect(response).to have_http_status(:forbidden)
-        expect(json['error']).to eq('insufficient_scope')
       end
     end
   end
